@@ -1,59 +1,51 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
-import DashboardLayout from '../components/layout/DashboardLayout';
-import CoursesList from '../pages/admin/courses/CoursesList';
-import SchedulePage from '../pages/schedule/SchedulePage';
-import Login from '../pages/auth/Login';
+import { lazy, Suspense } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { HOME_BY_ROLE, useAuth } from '../context/auth'
+import RequireRole from './RequireRole'
 
+// Chaque espace est chargé à la demande : un élève ne télécharge pas le code de l'administration, et inversement.
+const Login = lazy(() => import('../pages/auth/Login.jsx'))
+const AdminSpace = lazy(() => import('../pages/admin/AdminSpace.jsx'))
+const TeacherRoutes = lazy(() => import('./TeacherRoutes.jsx'))
+const StudentRoutes = lazy(() => import('./StudentRoutes.jsx'))
+const ParentRoutes = lazy(() => import('./ParentRoutes.jsx'))
+
+/**
+ * Table des routes de toute l'application (un seul <BrowserRouter>, dans App.jsx).
+ *
+ *   /login          connexion commune aux quatre espaces
+ *   /admin/*        espace Administration   (pages/admin/AdminSpace.jsx -> modules/horizon-admin)
+ *   /teacher/*      espace Enseignants      (routes/TeacherRoutes.jsx)
+ *   /student/*      espace Élèves           (routes/StudentRoutes.jsx)
+ *   /parent/*       espace Parents          (routes/ParentRoutes.jsx)
+ *
+ * Fichier partagé : une ligne par espace. Chaque binôme ajoute SES pages dans le fichier de routes de son espace.
+ */
 export default function AppRoutes() {
+  const { isAuthenticated, user } = useAuth()
+  const home = isAuthenticated ? HOME_BY_ROLE[user.role] : '/login'
+
   return (
-    <Routes>
-      <Route
-        path="/"
-        element={<Navigate to="/admin/cours" replace />}
-      />
+    <Suspense fallback={null}>
+      <Routes>
+        <Route path="/" element={<Navigate to={home} replace />} />
+        <Route path="/login" element={isAuthenticated ? <Navigate to={home} replace /> : <Login />} />
 
-      <Route
-        path="/connexion"
-        element={<Login />}
-      />
+        <Route element={<RequireRole role="admin" />}>
+          <Route path="/admin/*" element={<AdminSpace />} />
+        </Route>
+        <Route element={<RequireRole role="teacher" />}>
+          <Route path="/teacher/*" element={<TeacherRoutes />} />
+        </Route>
+        <Route element={<RequireRole role="student" />}>
+          <Route path="/student/*" element={<StudentRoutes />} />
+        </Route>
+        <Route element={<RequireRole role="parent" />}>
+          <Route path="/parent/*" element={<ParentRoutes />} />
+        </Route>
 
-      <Route
-        path="/login"
-        element={<Navigate to="/connexion" replace />}
-      />
-
-      <Route
-        path="/admin/cours"
-        element={
-          <DashboardLayout>
-            <CoursesList />
-          </DashboardLayout>
-        }
-      />
-
-      <Route
-        path="/admin/emplois-du-temps"
-        element={
-          <DashboardLayout>
-            <SchedulePage isAdmin={true} />
-          </DashboardLayout>
-        }
-      />
-
-      <Route
-        path="/emploi-du-temps"
-        element={
-          <DashboardLayout>
-            <SchedulePage isAdmin={false} />
-          </DashboardLayout>
-        }
-      />
-
-      {/* Fallback */}
-      <Route
-        path="*"
-        element={<Navigate to="/admin/cours" replace />}
-      />
-    </Routes>
-  );
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
+  )
 }
