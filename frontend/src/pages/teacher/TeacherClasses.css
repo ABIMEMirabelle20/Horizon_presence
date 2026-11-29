@@ -1,0 +1,85 @@
+.tclasses__subtitle { margin: 0 0 1.5rem; opacity: 0.75; }
+
+.tclasses__tabs { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.tclasses__tab {
+  padding: 0.5rem 1rem; border: 1px solid var(--color-section-bg);
+  border-radius: 999px; background: var(--color-surface);
+  color: var(--color-text); cursor: pointer; font-size: 0.9rem;
+}
+.tclasses__tab--active { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+
+.tclasses__card {
+  background: var(--color-surface); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 1.5rem; margin-bottom: 1.5rem;
+}
+.tclasses__card h2 { margin: 0 0 1rem; font-size: 1.1rem; }
+
+.tclasses__head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.tclasses__matiere { font-size: 1.3rem; font-weight: 700; color: var(--color-primary); }
+.tclasses__meta { margin: 0.25rem 0 0; opacity: 0.75; font-size: 0.9rem; }
+
+.tclasses__progress-label { display: flex; justify-content: space-between; margin: 1.25rem 0 0.4rem; font-size: 0.9rem; }
+.tclasses__bar { height: 10px; border-radius: 999px; background: var(--color-selected-bg); overflow: hidden; }
+.tclasses__bar-fill { height: 100%; border-radius: 999px; background: var(--color-success); transition: width 0.3s; }
+
+.tclasses__toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.tclasses__toolbar h2 { margin: 0; }
+.tclasses__search {
+  padding: 0.6rem 0.9rem; border: 1px solid var(--color-section-bg); border-radius: 8px;
+  background: var(--color-bg); color: var(--color-text); font-size: 0.9rem; min-width: 260px;
+}
+.tclasses__search:focus, .tclasses__input:focus, .tclasses__select:focus {
+  outline: 2px solid var(--color-secondary); border-color: transparent;
+}
+
+.tclasses__wrapper { overflow-x: auto; }
+.tclasses__table { width: 100%; min-width: 560px; border-collapse: collapse; }
+.tclasses__table th {
+  text-align: left; padding: 0.9rem 1rem; font-size: 0.85rem; background: var(--color-selected-bg);
+}
+.tclasses__table td { padding: 0.9rem 1rem; border-top: 1px solid var(--color-bg); }
+.tclasses__empty { padding: 1.5rem; text-align: center; opacity: 0.6; }
+
+.tclasses__chapters { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+.tclasses__chapter {
+  display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+  padding: 0.8rem 1rem; background: var(--color-selected-bg); border-radius: 8px;
+}
+.tclasses__num {
+  width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--color-section-bg); color: var(--color-primary); font-weight: 700; font-size: 0.85rem;
+}
+.tclasses__chapter-body { flex: 1; min-width: 180px; display: flex; flex-direction: column; }
+.tclasses__chapter-body span { font-size: 0.8rem; opacity: 0.7; }
+.tclasses__badge--avenir { background: var(--color-section-bg); color: var(--color-secondary); }
+.tclasses__select {
+  padding: 0.4rem 0.6rem; border: 1px solid var(--color-section-bg); border-radius: 8px;
+  background: var(--color-surface); color: var(--color-text); font-size: 0.85rem;
+}
+.tclasses__delete {
+  display: inline-flex; padding: 0.35rem; border: none; border-radius: 50%;
+  background: var(--color-danger-soft); color: var(--color-danger); cursor: pointer;
+}
+
+.tclasses__form { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.25rem; }
+.tclasses__input {
+  flex: 1; min-width: 200px; padding: 0.65rem 0.8rem; border: 1px solid var(--color-section-bg);
+  border-radius: 8px; background: var(--color-bg); color: var(--color-text);
+}
+.tclasses__input--small { flex: 0 0 110px; min-width: 90px; }
+.tclasses__btn {
+  display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.65rem 1.2rem;
+  border: none; border-radius: 8px; background: var(--color-primary); color: #fff;
+  font-weight: 600; cursor: pointer;
+}
+.tclasses__btn:hover { background: var(--color-secondary); }
+.tclasses__error { color: var(--color-danger); margin-top: 0.75rem; font-size: 0.9rem; }
+
+@media (max-width: 600px) {
+  .tclasses__card { padding: 1rem; }
+  .tclasses__search { width: 100%; min-width: 0; }
+  .tclasses__btn { width: 100%; justify-content: center; }
+  .tclasses__input--small { flex: 1 1 100%; }
+  .tclasses__table th, .tclasses__table td { padding: 0.7rem 0.6rem; font-size: 0.85rem; }
+}

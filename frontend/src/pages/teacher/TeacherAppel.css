@@ -1,0 +1,106 @@
+.tappel__subtitle { margin: 0 0 1.5rem; opacity: 0.75; }
+
+.tappel__card {
+  background: var(--color-surface); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 1.5rem; margin-bottom: 1.5rem;
+}
+.tappel__card h2 { margin: 0 0 1rem; font-size: 1.1rem; }
+.tappel__hint { margin: 0.5rem 0 1rem; font-size: 0.85rem; opacity: 0.75; }
+
+.tappel__field { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.9rem; font-weight: 600; max-width: 520px; }
+.tappel__field select {
+  padding: 0.65rem 0.8rem; border: 1px solid var(--color-section-bg); border-radius: 8px;
+  background: var(--color-bg); color: var(--color-text); font-weight: 400;
+}
+.tappel__field select:focus { outline: 2px solid var(--color-secondary); border-color: transparent; }
+
+.tappel__course { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: center; }
+.tappel__course-name { font-size: 1.3rem; font-weight: 700; color: var(--color-primary); }
+.tappel__course-meta { margin: 0.25rem 0 0; opacity: 0.75; font-size: 0.9rem; }
+.tappel__counters { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.tappel__badge--rest { background: var(--color-selected-bg); color: var(--color-secondary); }
+
+.tappel__tabs { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.tappel__tab {
+  padding: 0.5rem 1rem; border: 1px solid var(--color-section-bg);
+  border-radius: 999px; background: var(--color-surface);
+  color: var(--color-text); cursor: pointer; font-size: 0.9rem;
+}
+.tappel__tab--active { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+
+.tappel__qr { display: flex; gap: 2rem; flex-wrap: wrap; align-items: center; }
+.tappel__qr-box {
+  width: 232px; height: 232px; padding: 16px; flex-shrink: 0;
+  background: #fff; border: 1px solid var(--color-section-bg); border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+}
+.tappel__qr-expired { text-align: center; font-weight: 700; color: var(--color-danger); }
+.tappel__qr-info { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; flex: 1; min-width: 240px; }
+.tappel__qr-info p { margin: 0; font-size: 0.9rem; }
+.tappel__timer {
+  padding: 0.5rem 1rem; border-radius: 999px; font-weight: 700;
+  background: var(--color-success-soft); color: #167a6d;
+}
+.tappel__timer--expired { background: var(--color-danger-soft); color: var(--color-danger); }
+.tappel__code { font-size: 2.2rem; font-weight: 700; letter-spacing: 0.5rem; color: var(--color-primary); }
+
+.tappel__demo {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+  margin-top: 1.5rem; padding: 0.9rem 1rem; border-radius: var(--radius);
+  border: 2px dashed var(--color-warning); background: var(--color-warning-soft);
+}
+
+.tappel__toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.tappel__toolbar h2 { margin: 0; }
+
+.tappel__wrapper { overflow-x: auto; }
+.tappel__table { width: 100%; min-width: 560px; border-collapse: collapse; }
+.tappel__table th {
+  text-align: left; padding: 0.9rem 1rem; font-size: 0.85rem; background: var(--color-selected-bg);
+}
+.tappel__table td { padding: 0.7rem 1rem; border-top: 1px solid var(--color-bg); }
+
+.tappel__status { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.tappel__check {
+  display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.35rem 0.8rem;
+  border: 1px solid var(--color-section-bg); border-radius: 999px;
+  background: var(--color-surface); color: var(--color-text); font-size: 0.8rem; cursor: pointer;
+}
+.tappel__check:hover { background: var(--color-selected-bg); }
+.tappel__check--present.tappel__check--on { background: var(--color-success-soft); border-color: var(--color-success); color: #167a6d; font-weight: 600; }
+.tappel__check--retard.tappel__check--on { background: var(--color-warning-soft); border-color: var(--color-warning); color: var(--color-warning); font-weight: 600; }
+.tappel__check--absent.tappel__check--on { background: var(--color-danger-soft); border-color: var(--color-danger); color: var(--color-danger); font-weight: 600; }
+
+.tappel__confirm {
+  margin-top: 1rem; padding: 0.8rem 1rem; border-radius: 8px;
+  background: var(--color-warning-soft); color: var(--color-warning); font-weight: 600; font-size: 0.9rem;
+}
+
+.tappel__actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.25rem; }
+.tappel__actions--center { justify-content: center; }
+.tappel__btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.7rem 1.3rem;
+  border: 1px solid var(--color-primary); border-radius: 8px; background: var(--color-primary); color: #fff;
+  font-weight: 600; cursor: pointer;
+}
+.tappel__btn:hover { background: var(--color-secondary); }
+.tappel__btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.tappel__btn--ghost { background: var(--color-surface); color: var(--color-primary); }
+.tappel__btn--ghost:hover { background: var(--color-selected-bg); }
+
+.tappel__done { text-align: center; color: #167a6d; padding: 2rem 1.5rem; }
+.tappel__done h2 { margin: 0.75rem 0 0.25rem; }
+.tappel__done p { color: var(--color-text); }
+.tappel__summary { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; margin: 1rem 0; }
+.tappel__notified {
+  display: inline-flex; align-items: center; gap: 0.5rem; margin: 0.5rem 0; font-size: 0.9rem; text-align: left;
+}
+
+@media (max-width: 600px) {
+  .tappel__card { padding: 1rem; }
+  .tappel__qr { flex-direction: column; align-items: center; gap: 1rem; }
+  .tappel__qr-info { align-items: center; text-align: center; min-width: 0; }
+  .tappel__code { font-size: 1.6rem; letter-spacing: 0.3rem; }
+  .tappel__actions .tappel__btn, .tappel__toolbar .tappel__btn { width: 100%; }
+  .tappel__table th, .tappel__table td { padding: 0.6rem 0.5rem; font-size: 0.85rem; }
+}

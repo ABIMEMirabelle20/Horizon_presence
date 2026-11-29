@@ -1,0 +1,32 @@
+.tschedule__subtitle { margin: 0 0 1.25rem; opacity: 0.75; }
+
+.tschedule__legend { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.tschedule__chip { padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+
+.tschedule__wrapper {
+  overflow-x: auto; background: var(--color-surface);
+  border-radius: var(--radius); box-shadow: var(--shadow); padding: 1rem;
+}
+.tschedule { width: 100%; min-width: 700px; border-collapse: separate; border-spacing: 6px; }
+.tschedule th {
+  background: var(--color-selected-bg); color: var(--color-text);
+  padding: 0.7rem; border-radius: 8px; font-size: 0.9rem;
+}
+.tschedule th[scope='row'] { position: sticky; left: 0; z-index: 1; }
+.tschedule td { height: 70px; text-align: center; vertical-align: middle; }
+
+.tschedule__course {
+  height: 100%; padding: 0.5rem; border-radius: 8px;
+  display: flex; flex-direction: column; justify-content: center; gap: 0.15rem;
+  font-size: 0.85rem;
+}
+.tschedule__course span { font-size: 0.75rem; opacity: 0.8; }
+.tschedule__course--blue { background: var(--color-section-bg); color: var(--color-primary); }
+.tschedule__course--sky { background: var(--color-selected-bg); color: var(--color-secondary); }
+.tschedule__course--teal { background: var(--color-success-soft); color: #167a6d; }
+.tschedule__empty { opacity: 0.4; }
+
+@media (max-width: 600px) {
+  .tschedule { min-width: 600px; }
+  .tschedule__course { font-size: 0.8rem; }
+}

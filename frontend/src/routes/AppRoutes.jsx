@@ -1,18 +1,23 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 import TeacherLayout from '../layouts/TeacherLayout';
-import PagePlaceholder from '../components/common/PagePlaceholder';
+import TeacherDashboard from '../pages/teacher/TeacherDashboard';
+import TeacherClasses from '../pages/teacher/TeacherClasses';
+import TeacherAppel from '../pages/teacher/TeacherAppel';
+import TeacherSchedule from '../pages/teacher/TeacherSchedule';
+import TeacherReports from '../pages/teacher/TeacherReports';
+import TeacherProfile from '../pages/teacher/TeacherProfile';
+
 export default function AppRoutes() {
-    return (
-        <Routes>
-            <Route path="/teacher" element={<TeacherLayout />}>
-                <Route index element={<PagePlaceholder title="Mon tableau de bord" />} />
-                <Route path="classes" element={<PagePlaceholder title="Mes classes" />} />
-                <Route path="appel" element={<PagePlaceholder title="Faire l'appel" />} />
-                <Route path="emploi-du-temps" element={<PagePlaceholder title="Mon emploi du temps" />} />
-                <Route path="historique" element={<PagePlaceholder title="Historique des présences" />} />
-                <Route path="rapports" element={<PagePlaceholder title="Mes rapports" />} />
-                <Route path="profil" element={<PagePlaceholder title="Mon profil" />} />
-            </Route>
-        </Routes>
-    );
+  return (
+    <Routes>
+      <Route path="/teacher" element={<TeacherLayout />}>
+        <Route index element={<TeacherDashboard />} />
+        <Route path="classes" element={<TeacherClasses />} />
+        <Route path="appel" element={<TeacherAppel />} />
+        <Route path="emploi-du-temps" element={<TeacherSchedule />} />
+        <Route path="rapports" element={<TeacherReports />} />
+        <Route path="profil" element={<TeacherProfile />} />
+      </Route>
+    </Routes>
+  );
 }
