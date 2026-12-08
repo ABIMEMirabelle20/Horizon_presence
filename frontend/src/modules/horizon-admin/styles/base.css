@@ -1,0 +1,72 @@
+.hp-admin *,
+.hp-admin *::before,
+.hp-admin *::after { box-sizing: border-box; }
+.hp-admin {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.hp-admin h1,
+.hp-admin h2,
+.hp-admin h3,
+.hp-admin h4 { font-family: var(--font-display); color: var(--text); margin: 0; letter-spacing: -0.01em; }
+.hp-admin p { margin: 0; }
+.hp-admin a { color: var(--brand-ink); text-decoration: none; }
+.hp-admin a:hover { text-decoration: underline; }
+.hp-admin button,
+.hp-admin input,
+.hp-admin select,
+.hp-admin textarea { font: inherit; color: inherit; }
+.hp-admin button { cursor: pointer; background: none; border: 0; padding: 0; }
+.hp-admin img,
+.hp-admin svg { display: block; max-width: 100%; }
+.hp-admin :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
+.hp-admin ::selection { background: var(--soft-blue); color: var(--deep-navy); }
+.hp-admin ::-webkit-scrollbar { width: 10px; height: 10px; }
+.hp-admin ::-webkit-scrollbar-thumb { background: var(--soft-blue); border-radius: 10px; border: 2px solid transparent; background-clip: content-box; }
+.hp-admin ::-webkit-scrollbar-track { background: transparent; }
+
+.hp-admin .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.hp-admin .text-muted { color: var(--text-muted); }
+.hp-admin .text-sm { font-size: 13px; }
+.hp-admin .text-xs { font-size: 12px; }
+.hp-admin .fw-600 { font-weight: 600; }
+.hp-admin .fw-700 { font-weight: 700; }
+.hp-admin .row { display: flex; align-items: center; gap: 12px; }
+.hp-admin .row--between { justify-content: space-between; }
+.hp-admin .row--wrap { flex-wrap: wrap; }
+.hp-admin .stack { display: flex; flex-direction: column; gap: 16px; }
+.hp-admin .stack--sm { gap: 8px; }
+.hp-admin .grid { display: grid; gap: 18px; }
+.hp-admin .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hp-admin .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hp-admin .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.hp-admin .grid-main { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.hp-admin .grow { flex: 1; min-width: 0; }
+.hp-admin .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hp-admin .divider { height: 1px; background: var(--border); border: 0; margin: 0; }
+
+@media (max-width: 1100px) {
+  .hp-admin .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hp-admin .grid-main { grid-template-columns: minmax(0, 1fr); }
+  .hp-admin .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .hp-admin .grid-2,
+.hp-admin .grid-3,
+.hp-admin .grid-4 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hp-admin *,
+.hp-admin *::before,
+.hp-admin *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+
+/* Conteneur racine du module (ne s'applique qu'à l'élément racine, pas aux fenêtres rendues dans <body>) */
+.hp-admin.hp-root { min-height: 100vh; background: var(--bg); }
+.hp-admin .boot { min-height: 100vh; display: grid; place-items: center; background: var(--bg); }
+.hp-admin .boot__spinner { width: 34px; height: 34px; border-width: 3px; border-color: var(--border); border-top-color: var(--brand); }

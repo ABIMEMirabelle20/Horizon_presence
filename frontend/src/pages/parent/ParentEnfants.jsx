@@ -1,0 +1,85 @@
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../../context/auth'
+import api from '../../services/api'
+
+export default function ParentEnfants() {
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const enfants = user?.tuteur?.eleves || []
+  const [childrenData, setChildrenData] = useState([])
+  const [loaded, setLoaded] = useState(false)
+  const loading = enfants.length > 0 && !loaded
+
+  useEffect(() => {
+    if (!enfants.length) return
+    let cancelled = false
+    Promise.all(
+      enfants.map(async (enfant) => {
+        try {
+          const { data } = await api.get(`/eleves/${enfant.id}/resume`)
+          return { enfant, resume: data }
+        } catch {
+          return { enfant, resume: null }
+        }
+      })
+    ).then(results => { if (!cancelled) { setChildrenData(results); setLoaded(true) } })
+    return () => { cancelled = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chargement unique au montage
+  }, [])
+
+  if (loading) return <div className="hp-loading">Chargement...</div>
+
+  return (
+    <div>
+      <div className="hp-page-header">
+        <h1>Mes enfants</h1>
+        <p>{enfants.length} enfant{enfants.length > 1 ? 's' : ''} rattaché{enfants.length > 1 ? 's' : ''}</p>
+      </div>
+
+      {enfants.length === 0 ? (
+        <div className="hp-empty">Aucun enfant rattaché à votre compte.</div>
+      ) : (
+        <div className="hp-children-grid">
+          {childrenData.map(({ enfant, resume }) => {
+            const stats = resume?.statistiques || {}
+            return (
+              <div key={enfant.id} className="hp-child-card" onClick={() => navigate(`/parent/enfants/${enfant.id}`)}>
+                <div className="hp-child-card-header">
+                  {enfant.user?.photo_url
+                    ? <img src={enfant.user.photo_url} alt="" className="hp-child-avatar" />
+                    : <span className="hp-child-avatar hp-child-avatar--initials">{(enfant.user?.prenom?.[0] || '') + (enfant.user?.nom?.[0] || '')}</span>
+                  }
+                  <div>
+                    <h3>{enfant.user?.nom_complet || `${enfant.user?.prenom} ${enfant.user?.nom}`}</h3>
+                    <span className="hp-child-class">{enfant.classe?.nom}</span>
+                    {enfant.pivot?.lien && <span className="hp-child-relation">{enfant.pivot.lien}</span>}
+                  </div>
+                </div>
+                <div className="hp-child-card-stats">
+                  <div className="hp-child-stat">
+                    <span className="hp-child-stat-value" style={{ color: (stats.taux_presence ?? 100) >= 80 ? '#27AE60' : '#E74C3C' }}>
+                      {stats.taux_presence != null ? `${stats.taux_presence}%` : '—'}
+                    </span>
+                    <span className="hp-child-stat-label">Présence</span>
+                  </div>
+                  <div className="hp-child-stat">
+                    <span className="hp-child-stat-value" style={{ color: '#E74C3C' }}>{stats.absences || 0}</span>
+                    <span className="hp-child-stat-label">Absences</span>
+                  </div>
+                  <div className="hp-child-stat">
+                    <span className="hp-child-stat-value" style={{ color: '#F39C12' }}>{stats.retards || 0}</span>
+                    <span className="hp-child-stat-label">Retards</span>
+                  </div>
+                </div>
+                <div className="hp-child-card-footer">
+                  <span>Voir le détail →</span>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}

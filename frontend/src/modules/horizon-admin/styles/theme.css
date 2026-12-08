@@ -1,0 +1,72 @@
+/* ==========================================================================
+   HORIZON PRÉSENCE - SYSTÈME DE COULEURS CENTRALISÉ
+   Toutes les couleurs de l'interface proviennent de ces variables.
+   ========================================================================== */
+.hp-admin {
+  /* Palette officielle */
+  --blue-horizon: #5B9BD5;
+  --soft-blue: #A9CFE8;
+  --white: #FFFFFF;
+  --deep-navy: #183B56;
+  --light-blue: #EAF4FB;
+  --pale-blue: #F4F9FD;
+
+  /* Couleurs de support (statuts) */
+  --success: #28A879;
+  --warning: #E9A23B;
+  --error: #DC5B64;
+  --neutral: #718096;
+  --border: #E4ECF3;
+
+  /* Dérivés (teintes claires et variantes de contraste) */
+  --success-soft: #E4F5EE;
+  --warning-soft: #FCF1DD;
+  --error-soft: #FBE8EA;
+  --brand-hover: #4A8CC8;
+  --brand-ink: #2F6C9F;
+
+  /* Alias sémantiques utilisés par les composants */
+  --bg: var(--pale-blue);
+  --surface: var(--white);
+  --surface-soft: var(--light-blue);
+  --text: var(--deep-navy);
+  --text-muted: var(--neutral);
+  --brand: var(--blue-horizon);
+  --brand-soft: var(--soft-blue);
+  --sidebar-bg: var(--deep-navy);
+  --overlay: rgba(24, 59, 86, 0.45);
+
+  --shadow-sm: 0 1px 2px rgba(24, 59, 86, 0.06), 0 1px 3px rgba(24, 59, 86, 0.05);
+  --shadow-md: 0 8px 24px rgba(24, 59, 86, 0.08);
+  --shadow-lg: 0 24px 60px rgba(24, 59, 86, 0.18);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 26px;
+
+  --font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Inter Variable', system-ui, sans-serif;
+
+  --sidebar-width: 268px;
+  --topbar-height: 76px;
+}
+
+[data-hp-theme='dark'] .hp-admin {
+  --bg: #0D2132;
+  --surface: #13304A;
+  --surface-soft: #1A3B58;
+  --text: #EAF4FB;
+  --text-muted: #9DB4C9;
+  --border: #25506F;
+  --brand-ink: #A9CFE8;
+  --sidebar-bg: #0A1A29;
+  --success-soft: rgba(40, 168, 121, 0.16);
+  --warning-soft: rgba(233, 162, 59, 0.16);
+  --error-soft: rgba(220, 91, 100, 0.16);
+  --overlay: rgba(4, 12, 20, 0.65);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
