@@ -1,54 +1,29 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/auth'
-import '../styles/spaces.css'
+import { CalendarDays, ClipboardCheck, FileText, LayoutDashboard, Bell, ScanLine, TriangleAlert, UserRound } from 'lucide-react'
+import PortalLayout from '../components/portal/PortalLayout'
+import { useStore } from '../services/mockStore'
+import { load, notificationsStore } from '../services/studentService'
 
-const NAV = [
-  { to: '/student/dashboard', label: 'Tableau de bord', icon: '📊' },
-  { to: '/student/pointer', label: 'Pointer ma présence', icon: '📷' },
-  { to: '/student/presences', label: 'Mes présences', icon: '📋' },
-  { to: '/student/emploi-du-temps', label: 'Emploi du temps', icon: '🗓' },
-  { to: '/student/demandes', label: 'Mes demandes', icon: '📝' },
-  { to: '/student/notifications', label: 'Notifications', icon: '🔔' },
-  { to: '/student/profil', label: 'Mon profil', icon: '👤' },
+const nav = [
+  { group: 'Mon suivi', items: [
+    { to: '/student/dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
+    { to: '/student/scanner', label: 'Scanner ma présence', icon: ScanLine },
+    { to: '/student/emploi-du-temps', label: 'Emploi du temps', icon: CalendarDays },
+    { to: '/student/presences', label: 'Mes présences', icon: ClipboardCheck },
+    { to: '/student/absences', label: 'Absences et retards', icon: TriangleAlert },
+  ] },
+  { group: 'Démarches', items: [
+    { to: '/student/demandes', label: 'Mes demandes', icon: FileText },
+    { to: '/student/notifications', label: 'Notifications', icon: Bell, badge: 'unread' },
+  ] },
+  { group: 'Compte', items: [{ to: '/student/profil', label: 'Mon profil', icon: UserRound }] },
 ]
 
+/** Espace Élèves : mise en page commune (voir components/portal/PortalLayout). */
 export default function StudentLayout() {
-  const { user, logout } = useAuth()
-  const navigate = useNavigate()
-
-  const handleLogout = async () => {
-    await logout()
-    navigate('/login')
+  const unread = useStore(notificationsStore).filter((n) => !n.read).length
+  const config = {
+    role: 'Espace élève', nav, load, profilePath: '/student/profil', counts: { unread },
+    bell: { label: 'Notifications', to: '/student/notifications', count: unread },
   }
-
-  return (
-    <div className="hp-space-layout">
-      <aside className="hp-space-sidebar">
-        <div className="logo">
-          <span className="logo-icon">🎓</span>
-          <div>
-            <div className="logo-title">Horizon Présence</div>
-            <div className="logo-subtitle">Espace élève</div>
-          </div>
-        </div>
-        <nav>
-          {NAV.map(({ to, label, icon }) => (
-            <NavLink key={to} to={to} className={({ isActive }) => isActive ? 'active' : ''}>
-              <span className="nav-icon">{icon}</span>{label}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="sidebar-footer">
-          <div className="sidebar-user">
-            <div className="sidebar-user-name">{user?.name}</div>
-            <div className="sidebar-user-role">{user?.roleLabel}</div>
-          </div>
-          <button type="button" className="sidebar-logout" onClick={handleLogout}>Se déconnecter</button>
-        </div>
-      </aside>
-      <main className="hp-space-content">
-        <Outlet />
-      </main>
-    </div>
-  )
+  return <PortalLayout config={config} />
 }

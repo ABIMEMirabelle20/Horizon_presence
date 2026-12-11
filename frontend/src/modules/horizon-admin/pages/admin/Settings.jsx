@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { BellRing, Building2, CalendarRange, ClipboardCheck, Database, Moon, Palette, Plug, ShieldCheck, Sun, Users } from 'lucide-react';
-import { Avatar, Badge, Button, Card, ErrorState, Input, PageHeader, Select, Skeleton, Switch, Tabs, Textarea } from '../../components/ui';
+import { BellRing, Building2, CalendarRange, ClipboardCheck, Database, Moon, Palette, Plug, RotateCcw, ShieldCheck, Sun, Users } from 'lucide-react';
+import { Avatar, Badge, Button, Card, ConfirmDialog, ErrorState, Input, PageHeader, Select, Skeleton, Switch, Tabs, Textarea } from '../../components/ui';
 import { useAsync } from '../../hooks/useAsync';
 import { useForm } from '../../hooks/useForm';
 import { useToast } from '../../context/hooks';
@@ -122,7 +122,7 @@ function AppearanceSection({ security, reload }) {
           })}
         </div>
       </Card>
-      <Card title="Sécurité" subtitle="Protection du compte administrateur (simulation).">
+      <Card title="Sécurité" subtitle="Protection du compte administrateur.">
         <div className="stack stack--sm">
           <SettingRow icon={ShieldCheck} title="Authentification à deux facteurs" text="Demander un code supplémentaire à la connexion."><Switch label="Authentification à deux facteurs" checked={sec.twoFactor} onChange={(v) => save({ ...sec, twoFactor: v })} /></SettingRow>
           <SettingRow icon={CalendarRange} title="Expiration de session" text="Déconnexion automatique après inactivité.">
@@ -156,14 +156,23 @@ function AccessSection() {
 }
 
 function DataSection() {
+  const toast = useToast();
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
   return (
     <div className="stack">
       <Card title="Intégration" subtitle="Connexion au backend partagé de Horizon Présence.">
         <div className="stack stack--sm">
-          <SettingRow icon={Plug} title="Mode de données" text="Les données proviennent de l'API Horizon Présence."><Badge tone="success">API réelle</Badge></SettingRow>
-          <SettingRow icon={Database} title="URL de l'API" text="/api (redirigé vers le backend par le proxy Vite)"><Badge tone="neutral" dot={false}>/api</Badge></SettingRow>
+          <SettingRow icon={Plug} title="Mode de données" text="Les données sont enregistrées par l'API Laravel (base de données de l'établissement)."><Badge tone="success">API connectée</Badge></SettingRow>
+          <SettingRow icon={Database} title="URL de l'API" text={import.meta.env.VITE_API_URL || '/api (même domaine, proxy Vite vers http://127.0.0.1:8000 en développement)'}><Badge tone="neutral" dot={false}>VITE_API_URL</Badge></SettingRow>
         </div>
       </Card>
+      <Card title="Données de démonstration" subtitle="Recréer la base de données à partir du jeu de démonstration du serveur.">
+        <Button variant="secondary" icon={RotateCcw} onClick={() => setConfirm(true)}>Réinitialiser les données de démonstration</Button>
+      </Card>
+      <ConfirmDialog open={confirm} onClose={() => setConfirm(false)} loading={busy} title="Réinitialiser les données ?" confirmLabel="Réinitialiser" tone="primary" icon={RotateCcw}
+        message="Toutes les données enregistrées sur le serveur (élèves, cours, présences, demandes...) seront effacées et le jeu de démonstration d'origine sera restauré. Vous devrez vous reconnecter."
+        onConfirm={async () => { setBusy(true); try { await api.resetDemoData(); toast.success('Données réinitialisées', 'Reconnectez-vous.'); setTimeout(() => window.location.reload(), 900); } catch (e) { setBusy(false); toast.error('Réinitialisation impossible', e.message); } }} />
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { useAuth } from '../../context/auth'
 
 /**
  * Espace Administration.
- * L'implémentation complète (10 pages, mise en page, graphiques, services simulés) se trouve dans
+ * L'implémentation complète (10 pages, mise en page, graphiques, services branchés sur l’API Laravel) se trouve dans
  * src/modules/horizon-admin : ce fichier est son point d'entrée dans l'architecture des quatre espaces.
  * Il transmet au module l'authentification commune de l'application.
  */

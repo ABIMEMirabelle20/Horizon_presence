@@ -35,9 +35,9 @@ export default function Profile() {
     if (!file) return;
     if (!/^image\/(png|jpe?g|webp)$/.test(file.type)) return toast.error('Format non pris en charge', 'Choisir une image PNG, JPG ou WebP.');
     if (file.size > 1.5 * 1024 * 1024) return toast.error('Image trop volumineuse', 'La taille maximale est de 1,5 Mo.');
-    updateUser({ ...form.values, photo: file })
-      .then(() => toast.success('Photo de profil mise à jour'))
-      .catch((err) => toast.error('Photo non enregistrée', err.message));
+    const reader = new FileReader();
+    reader.onload = async () => { await updateUser({ ...form.values, avatar: reader.result }); toast.success('Photo de profil mise à jour'); };
+    reader.readAsDataURL(file);
     e.target.value = '';
   };
 
@@ -106,7 +106,7 @@ export default function Profile() {
           <hr className="divider" style={{ margin: '20px 0' }} />
           <div className="info-box row" style={{ gap: 12, alignItems: 'flex-start' }}>
             <Shield size={20} style={{ flex: 'none', marginTop: 2 }} />
-            <div className="text-sm"><strong>Authentification partagée</strong><p className="text-muted" style={{ marginTop: 4 }}>Ce compte utilise le système de connexion commun aux quatre espaces (administrateur, enseignant, parent, élève).</p></div>
+            <div className="text-sm"><strong>Authentification partagée</strong><p className="text-muted" style={{ marginTop: 4 }}>Ce compte utilise le système de connexion commun aux quatre espaces (administrateur, enseignant, parent, élève). Il est géré par l'API Laravel (jeton Sanctum).</p></div>
           </div>
         </Card>
       </div>

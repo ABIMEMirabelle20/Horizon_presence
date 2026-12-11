@@ -1,96 +1,101 @@
-import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { ArrowRight, CalendarDays, ClipboardCheck, Clock, FileText, MapPin, ScanLine, TriangleAlert, UserCheck, UserRound, UserX } from 'lucide-react'
+import { Badge, Button, Card, PageHeader, StatCard, formatDateLong, formatDateShort, palette } from '../../components/portal/ui'
+import { DonutChart, Legend2 } from '../../components/portal/charts'
+import { RequestBadge } from '../../components/portal/StatusBadges'
+import { useNow } from '../../components/portal/useNow'
 import { useAuth } from '../../context/auth'
-import api from '../../services/api'
-
-const BADGE = { present: 'hp-badge--present', absent: 'hp-badge--absent', retard: 'hp-badge--retard', excuse: 'hp-badge--excuse' }
-const LABEL = { present: 'Présent', absent: 'Absent', retard: 'Retard', excuse: 'Excusé' }
+import { useStore } from '../../services/mockStore'
+import { nextCourse, upcomingCourses, whenLabel } from '../../services/schedule'
+import { classInfo, computeStats, emploiDuTemps, historyStore, justifiableAbsences, requestsStore } from '../../services/studentService'
 
 export default function StudentDashboard() {
   const { user } = useAuth()
-  const [data, setData] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-
-  const eleveId = user?.eleve?.id
-
-  useEffect(() => {
-    if (!eleveId) return
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- chargement de données déclenché par l'effet
-    setLoading(true)
-    api.get(`/eleves/${eleveId}/resume`)
-      .then(r => setData(r.data))
-      .catch(e => setError(e.response?.data?.message || 'Erreur de chargement.'))
-      .finally(() => setLoading(false))
-  }, [eleveId])
-
-  if (!eleveId) return <div className="hp-error">Profil élève introuvable.</div>
-  if (loading) return <div className="hp-loading">Chargement...</div>
-  if (error) return <div className="hp-error">{error}</div>
-
-  const { eleve, statistiques: stats, cours_du_jour, derniers_ecarts } = data
+  const navigate = useNavigate()
+  const now = useNow(60000)
+  const history = useStore(historyStore)
+  const requests = useStore(requestsStore)
+  const stats = computeStats(history)
+  const next = nextCourse(emploiDuTemps, now)
+  const later = upcomingCourses(emploiDuTemps, now, 4).slice(1)
+  const toJustify = justifiableAbsences(history, requests)
+  const distribution = [
+    { name: 'Présences', value: stats.presences, color: palette.success },
+    { name: 'Retards', value: stats.retards, color: palette.warning },
+    { name: 'Absences', value: stats.absences, color: palette.error },
+  ]
 
   return (
-    <div className="hp-page">
-      <div className="hp-page-header">
-        <h1>Bonjour {user.firstName}</h1>
-        <p>Classe : {eleve?.classe?.nom || '—'}</p>
+    <>
+      <PageHeader title={`Bonjour ${user.firstName}`} subtitle={`Classe ${classInfo.classe} · ${formatDateLong(new Date(now))}`}
+        actions={<Button icon={ScanLine} onClick={() => navigate('/student/scanner')}>Scanner ma présence</Button>} />
+
+      <div className="grid grid-4">
+        <StatCard icon={ClipboardCheck} label="Taux de présence" value={stats.taux} suffix=" %" tone="success" delay={0} />
+        <StatCard icon={UserCheck} label="Présences" value={stats.presences} delay={0.06} />
+        <StatCard icon={UserX} label="Absences" value={stats.absences} tone="error" delay={0.12} />
+        <StatCard icon={Clock} label="Retards" value={stats.retards} tone="warning" delay={0.18} />
       </div>
 
-      <div className="hp-stats-grid">
-        <div className="hp-stat-card">
-          <div className="hp-stat-value">{stats?.taux_presence != null ? `${stats.taux_presence} %` : '—'}</div>
-          <div className="hp-stat-label">Taux de présence</div>
-        </div>
-        <div className="hp-stat-card">
-          <div className="hp-stat-value">{stats?.total ?? 0}</div>
-          <div className="hp-stat-label">Séances total</div>
-        </div>
-        <div className="hp-stat-card">
-          <div className="hp-stat-value">{stats?.absences ?? 0}</div>
-          <div className="hp-stat-label">Absences</div>
-        </div>
-        <div className="hp-stat-card">
-          <div className="hp-stat-value">{stats?.retards ?? 0}</div>
-          <div className="hp-stat-label">Retards</div>
-        </div>
+      <div className="grid grid-main" style={{ marginTop: 18 }}>
+        <section className="pt-hero">
+          <div className="pt-hero__eyebrow">Prochain cours</div>
+          {next ? (
+            <div className="pt-hero__row">
+              <div>
+                <h2 className="pt-hero__title">{next.slot.matiere}</h2>
+                <div className="pt-hero__meta">
+                  <span><CalendarDays size={16} />{next.slot.jour} · {next.slot.creneau}</span>
+                  <span><MapPin size={16} />{next.slot.salle}</span>
+                </div>
+              </div>
+              <span className="pt-hero__pill">{whenLabel(next)}</span>
+            </div>
+          ) : <h2 className="pt-hero__title">Aucun cours à venir</h2>}
+          <div style={{ marginTop: 22 }}><Button onClick={() => navigate('/student/emploi-du-temps')} icon={CalendarDays}>Voir mon emploi du temps</Button></div>
+          {later.length > 0 && (
+            <div className="pt-next">
+              <div className="pt-hero__eyebrow">Ensuite</div>
+              {later.map((l) => <div key={`${l.slot.jour}-${l.slot.creneau}`} className="pt-next__row"><strong>{l.slot.matiere}</strong><span>{l.slot.salle}</span><span className="pt-next__when">{whenLabel(l)} · {l.slot.creneau}</span></div>)}
+            </div>
+          )}
+        </section>
+        <Card title="Assiduité du semestre" subtitle="Répartition de vos présences">
+          <DonutChart data={distribution} center={{ value: `${stats.taux} %`, label: 'de présence' }} />
+          <div style={{ marginTop: 14 }}><Legend2 items={distribution.map((d) => ({ name: d.name, color: d.color, display: String(d.value) }))} /></div>
+        </Card>
       </div>
 
-      <div className="hp-grid-2">
-        <div className="hp-card">
-          <h2 className="hp-card-title">Cours du jour</h2>
-          {cours_du_jour?.length === 0 && <p className="hp-empty-text">Aucun cours aujourd'hui.</p>}
-          <ul className="hp-list">
-            {cours_du_jour?.map((c, i) => (
-              <li key={i} className="hp-list-item">
-                <div className="hp-list-primary">{c.cours?.matiere?.nom}</div>
-                <div className="hp-list-secondary">
-                  {c.heure_debut} – {c.heure_fin}
-                  {c.cours?.enseignant?.user?.nom_complet && ` · ${c.cours.enseignant.user.nom_complet}`}
+      <div className="grid grid-2" style={{ marginTop: 18 }}>
+        <Card title="Absences à justifier" subtitle="Sans justification ni demande en cours"
+          actions={<Button size="sm" variant="ghost" onClick={() => navigate('/student/absences')}>Tout voir <ArrowRight size={15} /></Button>}>
+          {toJustify.length === 0 ? <p className="text-muted">Rien à justifier : tout est en ordre.</p> : (
+            <div className="stack stack--sm">
+              {toJustify.map((a) => (
+                <div key={a.id} className="list-row list-row--static">
+                  <span className="list-row__icon list-row__icon--error"><TriangleAlert size={18} /></span>
+                  <span className="grow"><span className="fw-700" style={{ display: 'block' }}>{a.matiere}</span><span className="text-sm text-muted">{formatDateShort(a.date)} · {a.creneau}</span></span>
+                  <Button size="sm" variant="soft" onClick={() => navigate(`/student/demandes?type=justification&absence=${a.id}`)}>Justifier</Button>
                 </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="hp-card">
-          <h2 className="hp-card-title">Derniers écarts</h2>
-          {derniers_ecarts?.length === 0 && <p className="hp-empty-text">Aucun écart récent.</p>}
-          <ul className="hp-list">
-            {derniers_ecarts?.map((p, i) => (
-              <li key={i} className="hp-list-item">
-                <div className="hp-list-primary">
-                  {p.seance?.cours?.matiere?.nom}
-                  <span className={`hp-badge ${BADGE[p.statut] || ''}`}>{LABEL[p.statut] || p.statut}</span>
+              ))}
+            </div>
+          )}
+        </Card>
+        <Card title="Mes demandes récentes" actions={<Button size="sm" variant="ghost" onClick={() => navigate('/student/demandes')}>Tout voir <ArrowRight size={15} /></Button>}>
+          {requests.length === 0 ? <p className="text-muted">Aucune demande pour le moment.</p> : (
+            <div className="stack stack--sm">
+              {requests.slice(0, 3).map((r) => (
+                <div key={r.id} className="list-row list-row--static">
+                  <span className="list-row__icon"><FileText size={18} /></span>
+                  <span className="grow"><span className="fw-700" style={{ display: 'block' }}>{r.type === 'justification' ? "Justification d'absence" : "Autorisation d'absence"}</span><span className="text-sm text-muted truncate" style={{ display: 'block' }}>{r.motif}</span></span>
+                  <RequestBadge status={r.statut} />
                 </div>
-                <div className="hp-list-secondary">
-                  {p.seance?.date && new Date(p.seance.date).toLocaleDateString('fr-FR')}
-                  {' · '}{p.seance?.heure_debut} – {p.seance?.heure_fin}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
+              ))}
+            </div>
+          )}
+        </Card>
       </div>
-    </div>
+      <p className="text-xs text-muted" style={{ marginTop: 18 }}><UserRound size={12} style={{ display: 'inline', verticalAlign: '-2px' }} /> Les cumuls du semestre sont mis à jour à chaque présence enregistrée. <Badge tone="neutral" dot={false}>Démo</Badge></p>
+    </>
   )
 }

@@ -1,7 +1,6 @@
 /**
- * Point d'entrée unique de la couche de services.
- * Les pages importent uniquement depuis ce fichier : remplacer l'implémentation d'un service
- * par des appels HTTP n'impacte aucun composant.
+ * Point d'entrée unique de la couche de services (API Laravel).
+ * Les pages importent uniquement depuis ce fichier.
  */
 export * as auth from './authService';
 export * as students from './studentService';
@@ -12,4 +11,4 @@ export * as requests from './requestService';
 export * as notifications from './notificationService';
 export * as reports from './reportService';
 export * as settings from './settingsService';
-export { ServiceError } from './mockDb';
+export { ServiceError } from './http';

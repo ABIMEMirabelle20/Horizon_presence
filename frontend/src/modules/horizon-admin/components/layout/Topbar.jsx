@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion as Motion } from 'framer-motion';
 import { Bell, ChevronDown, LogOut, Menu, Search, Settings, User } from 'lucide-react';
@@ -19,17 +19,10 @@ export function Topbar({ onMenu }) {
   const location = useLocation();
   const [menu, setMenu] = useState(null); // 'notif' | 'user' | null
   const [query, setQuery] = useState('');
-  const [latest, setLatest] = useState([]);
   const notifRef = useRef(null);
   const userRef = useRef(null);
   useClickOutside(notifRef, () => setMenu((m) => (m === 'notif' ? null : m)), menu === 'notif');
   useClickOutside(userRef, () => setMenu((m) => (m === 'user' ? null : m)), menu === 'user');
-  useEffect(() => {
-    if (menu !== 'notif') return undefined;
-    let alive = true;
-    getLatestNotifications(4).then((list) => { if (alive) setLatest(list); });
-    return () => { alive = false; };
-  }, [menu]);
   const go = (path) => { setMenu(null); navigate(path); };
   const fullName = `${user.firstName} ${user.lastName}`;
 
@@ -58,7 +51,7 @@ export function Topbar({ onMenu }) {
           {menu === 'notif' && (
             <Motion.div className="popover notif-pop" {...pop}>
               <div className="notif-pop__head"><strong>Notifications</strong><span className="badge badge--info badge--nodot">{counts.unread} non lue(s)</span></div>
-              {latest.map((n) => (
+              {getLatestNotifications(4).map((n) => (
                 <button key={n.id} className="notif-pop__item" onClick={() => go(adminPath('/notifications'))}>
                   <span style={{ width: 8, height: 8, borderRadius: 4, marginTop: 7, flex: 'none', background: n.read ? 'var(--border)' : 'var(--blue-horizon)' }} />
                   <span className="grow"><span className="fw-600 text-sm" style={{ display: 'block' }}>{n.title}</span><span className="text-xs text-muted">{formatRelative(n.createdAt)}</span></span>

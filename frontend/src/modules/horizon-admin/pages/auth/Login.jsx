@@ -97,7 +97,7 @@ export default function Login({ redirectTo, showDemoCredentials = true, demoAcco
           {showDemoCredentials && (
             <div className="login__demo">
               <div className="row" style={{ gap: 10 }}><KeyRound size={18} /><strong>Comptes de démonstration</strong></div>
-              <p className="text-sm text-muted" style={{ margin: '6px 0 10px' }}>Authentification simulée : aucun serveur n'est contacté. Un clic remplit le formulaire.</p>
+              <p className="text-sm text-muted" style={{ margin: '6px 0 10px' }}>Comptes créés par le jeu de démonstration de l'API. Un clic remplit le formulaire.</p>
               <div className="login__accounts">
                 {(demoAccounts || [{ label: 'Administrateur', email: DEMO_CREDENTIALS.email, password: DEMO_CREDENTIALS.password }]).map((acc) => (
                   <button key={acc.email} type="button" className="login__account"
@@ -115,7 +115,7 @@ export default function Login({ redirectTo, showDemoCredentials = true, demoAcco
         footer={resetDone ? <Button onClick={() => setForgot(false)}>Fermer</Button> : <><Button variant="secondary" onClick={() => setForgot(false)}>Annuler</Button>
           <Button loading={reset.submitting} onClick={reset.submit(async (v) => { await requestPasswordReset(v.email); return true; }, { onSuccess: () => setResetDone(true) })}>Envoyer le lien</Button></>}>
         {resetDone ? (
-          <div className="info-box info-box--success"><strong>Demande enregistrée (simulation).</strong><p className="text-sm" style={{ marginTop: 6 }}>Dans l'application réelle, un e-mail serait envoyé à {reset.values.email}.</p></div>
+          <div className="info-box info-box--success"><strong>Demande enregistrée.</strong><p className="text-sm" style={{ marginTop: 6 }}>L'envoi d'e-mail n'est pas encore configuré : contactez l'administration de l'établissement pour obtenir un nouveau mot de passe ({reset.values.email}).</p></div>
         ) : (
           <Input label="Adresse e-mail" type="email" icon={Mail} placeholder="exemple@email.com" {...reset.bind('email')} />
         )}

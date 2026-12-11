@@ -1,20 +1,4 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  font-family: Inter, Arial, sans-serif;
-  background: #F5F8FC;
-  color: #334E68;
-}
-
-button, input, select, textarea {
-  font: inherit;
-}
-
-a {
-  text-decoration: none;
-  color: inherit;
-}
+/* Base globale. Les styles de chaque espace sont isolés sous la classe .hp-admin (voir modules/horizon-admin/styles). */
+:root { font-family: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+html, body, #root { min-height: 100%; }
+body { margin: 0; -webkit-font-smoothing: antialiased; }

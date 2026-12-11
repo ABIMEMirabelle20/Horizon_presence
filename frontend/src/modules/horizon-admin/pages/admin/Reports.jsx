@@ -39,7 +39,7 @@ export default function Reports() {
   const download = async () => {
     if (!data) return;
     setBusy(true);
-    try { await generateReportPdf(data); toast.success('Rapport PDF généré', 'Le téléchargement a démarré.'); }
+    try { await generateReportPdf(data); toast.success('Rapport PDF généré', 'Le téléchargement a démarré (document de démonstration).'); }
     catch { toast.error('Génération impossible', 'Le PDF n\'a pas pu être créé.'); } finally { setBusy(false); }
   };
 

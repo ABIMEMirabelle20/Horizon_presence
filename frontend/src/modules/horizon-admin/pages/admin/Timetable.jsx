@@ -10,9 +10,9 @@ import { WEEK_DAYS, fmtTime, toMinutes, pad } from '../../utils/format';
 
 const HOUR_START = 7; const HOUR_END = 19; const HOUR_H = 58;
 const HOURS = Array.from({ length: HOUR_END - HOUR_START }, (_, i) => HOUR_START + i);
-const ROOMS = ['Amphi A', 'Amphi B', 'Salle 101', 'Salle 102', 'Salle 201', 'Salle 202', 'Labo Info 1', 'Labo Info 2'];
+const ROOMS = ['Salle 101', 'Salle 102', 'Salle 103', 'Salle 104', 'Salle 201', 'Salle 202', 'Salle 203', 'Salle 204', 'Salle 205', 'Salle 206', 'Salle 207', 'Salle 208', 'Salle 209', 'Salle 210', 'Salle 211', 'Salle 212', 'Labo PCT', 'Labo SVT', 'Terrain de sport'];
 const TONES = ['#5B9BD5', '#28A879', '#E9A23B', '#7F8FD6', '#DC5B64', '#3F9FB5'];
-const toneFor = (subjectId = '') => TONES[[...String(subjectId)].reduce((a, c) => a + c.charCodeAt(0), 0) % TONES.length];
+const toneFor = (subjectId = '') => TONES[[...subjectId].reduce((a, c) => a + c.charCodeAt(0), 0) % TONES.length];
 const minutesToTime = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
 
 function SlotModal({ state, onClose, classes, courses, onSaved, onDelete }) {

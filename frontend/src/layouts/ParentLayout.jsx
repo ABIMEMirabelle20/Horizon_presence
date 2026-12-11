@@ -1,55 +1,25 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/auth'
-import '../styles/spaces.css'
+import { Bell, ClipboardCheck, FilePlus2, LayoutDashboard, UserRound, Users } from 'lucide-react'
+import PortalLayout from '../components/portal/PortalLayout'
+import { useStore } from '../services/mockStore'
+import { load, notificationsStore } from '../services/parentService'
 
-const NAV = [
-  { to: '/parent/dashboard', label: 'Tableau de bord', icon: '📊' },
-  { to: '/parent/enfants', label: 'Mes enfants', icon: '👨‍👧‍👦' },
-  { to: '/parent/notifications', label: 'Notifications', icon: '🔔' },
-  { to: '/parent/profil', label: 'Mon profil', icon: '👤' },
+const nav = [
+  { group: 'Mes enfants', items: [
+    { to: '/parent/dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
+    { to: '/parent/enfants', label: 'Mes enfants', icon: Users },
+    { to: '/parent/assiduite', label: 'Assiduité', icon: ClipboardCheck },
+    { to: '/parent/justifier-absence', label: 'Justifier une absence', icon: FilePlus2 },
+  ] },
+  { group: 'Communication', items: [{ to: '/parent/notifications', label: 'Notifications', icon: Bell, badge: 'unread' }] },
+  { group: 'Compte', items: [{ to: '/parent/profil', label: 'Mon profil', icon: UserRound }] },
 ]
 
+/** Espace Parents : mise en page commune (voir components/portal/PortalLayout). */
 export default function ParentLayout() {
-  const { user, logout } = useAuth()
-  const navigate = useNavigate()
-
-  const handleLogout = async () => {
-    await logout()
-    navigate('/login')
+  const unread = useStore(notificationsStore).filter((n) => !n.read).length
+  const config = {
+    role: 'Espace parent', nav, load, profilePath: '/parent/profil', counts: { unread },
+    bell: { label: 'Notifications', to: '/parent/notifications', count: unread },
   }
-
-  return (
-    <div className="hp-space-layout">
-      <aside className="hp-space-sidebar">
-        <div className="logo">
-          <span className="logo-icon">🎓</span>
-          <div>
-            <div className="logo-title">Horizon Présence</div>
-            <div className="logo-subtitle">Espace Parent</div>
-          </div>
-        </div>
-        <nav>
-          {NAV.map(({ to, label, icon }) => (
-            <NavLink key={to} to={to} className={({ isActive }) => isActive ? 'active' : ''} end={to === '/parent/dashboard'}>
-              <span className="nav-icon">{icon}</span>
-              {label}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="sidebar-footer">
-          <div className="sidebar-user">
-            {user?.avatar ? <img src={user.avatar} alt="" className="sidebar-user-avatar" /> : <span className="sidebar-user-initials">{(user?.firstName?.[0] || '') + (user?.lastName?.[0] || '')}</span>}
-            <div>
-              <div className="sidebar-user-name">{user?.name}</div>
-              <div className="sidebar-user-role">{user?.roleLabel}</div>
-            </div>
-          </div>
-          <button type="button" className="sidebar-logout" onClick={handleLogout}>Se déconnecter</button>
-        </div>
-      </aside>
-      <main className="hp-space-content">
-        <Outlet />
-      </main>
-    </div>
-  )
+  return <PortalLayout config={config} />
 }

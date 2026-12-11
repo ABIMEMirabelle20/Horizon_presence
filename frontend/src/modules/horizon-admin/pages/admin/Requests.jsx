@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { motion as Motion } from 'framer-motion';
-import { Check, Download, FileText, MessageSquareWarning, Paperclip, Phone, Plus, User, X, Mail } from 'lucide-react';
-import { Avatar, Badge, Button, Card, DetailList, Drawer, EmptyState, ErrorState, FilterChips, Input, Modal, PageHeader, Select, Skeleton, Tabs, Textarea } from '../../components/ui';
+import { Check, Download, FileText, MessageSquareWarning, Paperclip, Phone, User, X, Mail } from 'lucide-react';
+import { Avatar, Badge, Button, Card, DetailList, Drawer, EmptyState, ErrorState, FilterChips, PageHeader, Skeleton, Tabs, Textarea } from '../../components/ui';
 import { useAsync } from '../../hooks/useAsync';
 import { useForm } from '../../hooks/useForm';
 import { useToast } from '../../context/hooks';
 import { useBadges } from '../../context/hooks';
-import { attendance, requests as api } from '../../services';
+import { requests as api } from '../../services';
 import { formatDate, formatRelative } from '../../utils/format';
 import { downloadPlaceholderDocument } from '../../utils/pdf';
 
@@ -15,35 +15,6 @@ const STATUS = {
   rejected: { label: 'Rejetée', tone: 'error' }, processed: { label: 'Traitée', tone: 'info' },
 };
 const TYPE = { permission: { label: "Permission d'absence", icon: FileText }, complaint: { label: 'Plainte sur une absence', icon: MessageSquareWarning } };
-
-function NewRequestModal({ open, onClose, students, courses, onSaved }) {
-  const toast = useToast();
-  const form = useForm({ type: 'permission', studentId: '', absenceDate: '', reason: '', courseId: '', files: [] });
-  const [key, setKey] = useState(false);
-  if (open !== key) { setKey(open); if (open) form.reset({ type: 'permission', studentId: '', absenceDate: '', reason: '', courseId: '', files: [] }); }
-  const save = form.submit((v) => api.createRequest({ ...v, documents: v.files.map((f) => ({ name: f.name, size: `${Math.max(1, Math.round(f.size / 1024))} Ko` })) }), {
-    onSuccess: () => { toast.success('Demande enregistrée', 'Elle apparaît dans la liste des demandes en attente.'); onSaved(); onClose(); },
-  });
-  return (
-    <Modal open={open} onClose={onClose} title="Nouvelle demande" subtitle="Enregistrer une demande au nom d'un parent ou d'un élève."
-      footer={<><Button variant="secondary" onClick={onClose}>Annuler</Button><Button loading={form.submitting} onClick={save}>Enregistrer</Button></>}>
-      <form className="form-grid" onSubmit={save} noValidate>
-        {form.formError && <div className="info-box info-box--error span-2" role="alert">{form.formError}</div>}
-        <Select label="Type de demande" required options={[{ value: 'permission', label: "Permission d'absence" }, { value: 'complaint', label: 'Plainte sur une absence' }]} {...form.bind('type')} />
-        <Select label="Élève concerné" required placeholder="Choisir un élève" options={students} {...form.bind('studentId')} />
-        <Input label="Date de l'absence" required type="date" {...form.bind('absenceDate')} />
-        {form.values.type === 'complaint' && <Select label="Cours concerné" required placeholder="Choisir un cours" options={courses} {...form.bind('courseId')} />}
-        <Textarea label="Motif" required className="span-2" placeholder="Décrire précisément la situation (15 caractères minimum)." {...form.bind('reason')} />
-        <div className="field span-2">
-          <label className="field__label" htmlFor="docs">Pièces justificatives</label>
-          <input id="docs" type="file" multiple className="input" style={{ paddingTop: 10 }} onChange={(e) => form.set('files', [...e.target.files])} />
-          <span className="field__hint">Les fichiers ne sont pas envoyés : seuls leurs noms sont conservés.</span>
-        </div>
-        <button type="submit" hidden />
-      </form>
-    </Modal>
-  );
-}
 
 function RequestDrawer({ request, onClose, onDone }) {
   const toast = useToast();
@@ -56,7 +27,7 @@ function RequestDrawer({ request, onClose, onDone }) {
     setBusy(true);
     try {
       await api.decideRequest(r.id, { status, comment: form.values.comment });
-      toast.success(status === 'approved' ? 'Permission approuvée' : status === 'rejected' ? 'Demande rejetée' : 'Plainte traitée', 'Le parent est informé par notification.');
+      toast.success(status === 'approved' ? 'Permission approuvée' : status === 'rejected' ? 'Demande rejetée' : 'Plainte traitée', "L'élève et son parent sont informés dans leur espace.");
       form.reset({ comment: '' }); setMode(null); onDone(); onClose();
     } catch (e) { form.setErrors(e.fieldErrors || {}); if (!e.fieldErrors) toast.error('Action impossible', e.message); } finally { setBusy(false); }
   };
@@ -118,11 +89,9 @@ function RequestDrawer({ request, onClose, onDone }) {
 export default function Requests() {
   const { refresh } = useBadges();
   const { data, loading, error, retry, reload } = useAsync(() => api.listRequests(), []);
-  const options = useAsync(() => attendance.getFilterOptions(), []);
   const [tab, setTab] = useState('all');
   const [status, setStatus] = useState('all');
   const [selected, setSelected] = useState(null);
-  const [creating, setCreating] = useState(false);
 
   const all = useMemo(() => data || [], [data]);
   const byTab = all.filter((r) => tab === 'all' || r.type === tab);
@@ -133,7 +102,7 @@ export default function Requests() {
 
   return (
     <>
-      <PageHeader title="Demandes et permissions" subtitle="Traitez les demandes d'absence et les plaintes concernant la présence." actions={<Button icon={Plus} onClick={() => setCreating(true)}>Nouvelle demande</Button>} />
+      <PageHeader title="Demandes et permissions" subtitle="Traitez les demandes d'absence et les plaintes concernant la présence." />
       <Card flush>
         <div style={{ padding: '4px 20px 0' }}>
           <Tabs value={tab} onChange={(v) => { setTab(v); setStatus('all'); }} tabs={[
@@ -167,8 +136,6 @@ export default function Requests() {
         )}
       </Card>
       <RequestDrawer request={current} onClose={() => setSelected(null)} onDone={refreshAll} />
-      <NewRequestModal open={creating} onClose={() => setCreating(false)} onSaved={refreshAll} students={options.data?.students || []}
-        courses={options.data?.courses || []} />
     </>
   );
 }

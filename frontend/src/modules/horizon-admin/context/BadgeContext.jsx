@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BadgeContext } from './contexts';
-import { getBadgeCounts } from '../services/notificationService';
+import { fetchBadges, getBadgeCounts } from '../services/notificationService';
 
-const EMPTY = { unread: 0, pendingRequests: 0, openAlerts: 0 };
-
-/** Pastilles de comptage (notifications, demandes, alertes) partagées entre la barre latérale, la barre supérieure et les pages. */
+/** Pastilles de comptage (notifications, demandes) partagées entre la barre latérale, la barre supérieure et les pages. */
 export function BadgeProvider({ children }) {
-  const [counts, setCounts] = useState(EMPTY);
-  const refresh = useCallback(() => { getBadgeCounts().then(setCounts); }, []);
-  useEffect(() => {
-    let alive = true;
-    getBadgeCounts().then((c) => { if (alive) setCounts(c); });
-    return () => { alive = false; };
+  const [counts, setCounts] = useState(() => getBadgeCounts());
+  const refresh = useCallback(() => {
+    fetchBadges().then(() => setCounts(getBadgeCounts())).catch(() => {});
   }, []);
+  useEffect(() => {
+    refresh();
+    const timer = setInterval(refresh, 60000); // nouvelles demandes et absences arrivent sans recharger la page
+    return () => clearInterval(timer);
+  }, [refresh]);
   const value = useMemo(() => ({ counts, refresh }), [counts, refresh]);
   return <BadgeContext.Provider value={value}>{children}</BadgeContext.Provider>;
 }

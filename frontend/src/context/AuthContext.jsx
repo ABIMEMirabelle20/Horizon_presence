@@ -1,32 +1,17 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AuthContext } from './auth'
-import api, { ecrireToken, effacerToken } from '../services/api'
+import api, { USER_KEY, clearSession, getToken, setSession, setUnauthorizedHandler } from '../services/api'
 
-const TOKEN_KEY = 'horizon-presence:token'
-const USER_KEY = 'horizon-presence:user'
-
-const ROLE_MAP = { admin: 'admin', enseignant: 'teacher', eleve: 'student', parent: 'parent' }
-
-function mapUser(apiUser) {
-  const backendRole = apiUser.roles?.[0] || apiUser.role
-  return {
-    ...apiUser,
-    id: apiUser.id,
-    firstName: apiUser.prenom,
-    lastName: apiUser.nom,
-    name: apiUser.nom_complet,
-    email: apiUser.email,
-    phone: apiUser.telephone,
-    avatar: apiUser.photo_url,
-    role: ROLE_MAP[backendRole] || backendRole,
-    roleLabel: { admin: 'Administrateur', enseignant: 'Enseignant', eleve: 'Élève', parent: 'Parent' }[backendRole] || backendRole,
-    lastLogin: new Date().toISOString(),
-  }
-}
+/**
+ * Authentification commune aux quatre espaces, branchée sur l'API Laravel (jeton Sanctum).
+ * Le reste de l'application n'utilise que useAuth().
+ */
+export const DEMO_PASSWORD = 'Horizon2026!' // mot de passe des comptes de démonstration créés par le seeder Laravel
 
 function readStoredUser() {
+  if (!getToken()) return null
   try {
-    return JSON.parse(localStorage.getItem(USER_KEY) || sessionStorage.getItem(USER_KEY))
+    return JSON.parse(localStorage.getItem(USER_KEY))
   } catch {
     return null
   }
@@ -35,59 +20,44 @@ function readStoredUser() {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(readStoredUser)
 
+  const drop = useCallback(() => {
+    clearSession()
+    setUser(null)
+  }, [])
+
+  // Jeton refusé par l'API : retour à la page de connexion.
+  useEffect(() => setUnauthorizedHandler(drop), [drop])
+
+  // Au démarrage, rafraîchit le profil depuis le serveur (le jeton peut avoir été révoqué).
+  useEffect(() => {
+    if (!getToken()) return
+    api.get('/me').then(({ user: u }) => { setSession(null, u); setUser(u) }).catch(() => {})
+  }, [])
+
   const value = useMemo(() => {
     const save = (u) => {
-      const stockage = localStorage.getItem(TOKEN_KEY) ? localStorage : sessionStorage
-      stockage.setItem(USER_KEY, JSON.stringify(u))
+      setSession(null, u)
       setUser(u)
       return u
     }
     return {
       user,
+      token: getToken(),
       isAuthenticated: Boolean(user),
-      login: async ({ email, password, remember = true }) => {
-        const { data } = await api.post('/login', { identifiant: email, password })
-        ecrireToken(data.token, remember)
-        localStorage.removeItem(USER_KEY)
-        sessionStorage.removeItem(USER_KEY)
-        return save(mapUser(data.user))
+      login: async ({ email, password }) => {
+        const { token, user: u } = await api.post('/login', { email: email.trim(), password })
+        setSession(token, u)
+        setUser(u)
+        return u
       },
       logout: async () => {
-        try { await api.post('/logout') } catch { /* déconnexion locale quand même */ }
-        effacerToken()
-        localStorage.removeItem(USER_KEY)
-        sessionStorage.removeItem(USER_KEY)
-        setUser(null)
+        try { await api.post('/logout') } catch { /* jeton déjà invalide */ }
+        drop()
       },
-      updateUser: async (values) => {
-        const formData = new FormData()
-        if (values.firstName) formData.append('prenom', values.firstName)
-        if (values.lastName) formData.append('nom', values.lastName)
-        if (values.email) formData.append('email', values.email)
-        if (values.phone) formData.append('telephone', values.phone)
-        if (values.photo) formData.append('photo', values.photo)
-        else if (values.avatar === null) formData.append('retirer_photo', '1')
-        try {
-          const { data } = await api.post('/profil', formData)
-          return save(mapUser(data))
-        } catch (err) {
-          throw new Error(err.response?.data?.message || 'Mise à jour impossible.', { cause: err })
-        }
-      },
-      changePassword: async ({ current, next }) => {
-        try {
-          await api.put('/profil/mot-de-passe', {
-            mot_de_passe_actuel: current,
-            password: next,
-            password_confirmation: next,
-          })
-        } catch (err) {
-          throw new Error(err.response?.data?.message || 'Changement de mot de passe impossible.', { cause: err })
-        }
-        return { changed: true }
-      },
+      updateUser: async (values) => save((await api.put('/me', values)).user),
+      changePassword: async ({ current, next }) => api.put('/me/password', { current, next }),
     }
-  }, [user])
+  }, [user, drop])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

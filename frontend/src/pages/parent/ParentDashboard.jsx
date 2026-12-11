@@ -1,98 +1,66 @@
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowRight, Bell, ClipboardCheck, FilePlus2, TriangleAlert, Users } from 'lucide-react'
+import { Avatar, Badge, Button, Card, DataTable, PageHeader, StatCard, formatDateLong, formatDate, ProgressBar } from '../../components/portal/ui'
+import { AttendanceBadge } from '../../components/portal/StatusBadges'
+import { useNow } from '../../components/portal/useNow'
 import { useAuth } from '../../context/auth'
-import api from '../../services/api'
+import { useStore } from '../../services/mockStore'
+import { absencesForChild, attendanceRecords, childStats, children, justificationsStore, notificationsStore } from '../../services/parentService'
 
 export default function ParentDashboard() {
   const { user } = useAuth()
   const navigate = useNavigate()
-  const [childrenData, setChildrenData] = useState([])
-  const [loaded, setLoaded] = useState(false)
-  const [error, setError] = useState(null)
+  const now = useNow(60000)
+  const unread = useStore(notificationsStore).filter((n) => !n.read).length
+  const requests = useStore(justificationsStore)
+  const toValidate = requests.filter((j) => j.status === 'to_validate').length
+  const pending = requests.filter((j) => j.status === 'pending').length
+  const stats = children.map((c) => ({ child: c, ...childStats(c.id) }))
+  const avg = stats.length ? Math.round(stats.reduce((s, x) => s + x.rate, 0) / stats.length) : 0
+  const absences = children.reduce((s, c) => s + absencesForChild(c.id).length, 0)
+  const latest = attendanceRecords.filter((r) => r.status !== 'present').slice(-5).reverse()
+  const nameOf = (id) => children.find((c) => c.id === id)?.name
 
-  const enfants = user?.tuteur?.eleves || []
-  const loading = enfants.length > 0 && !loaded
-
-  useEffect(() => {
-    if (!enfants.length) return
-
-    let cancelled = false
-    async function load() {
-      try {
-        const results = await Promise.all(
-          enfants.map(async (enfant) => {
-            const { data } = await api.get(`/eleves/${enfant.id}/resume`)
-            return { enfant, resume: data }
-          })
-        )
-        if (!cancelled) setChildrenData(results)
-      } catch (err) {
-        if (!cancelled) setError(err.response?.data?.message || err.message)
-      } finally {
-        if (!cancelled) setLoaded(true)
-      }
-    }
-    load()
-    return () => { cancelled = true }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- chargement unique au montage
-  }, [])
-
-  if (loading) return <div className="hp-loading">Chargement...</div>
-  if (error) return <div className="hp-error">{error}<br /><button className="hp-btn hp-btn--primary" onClick={() => window.location.reload()}>Réessayer</button></div>
+  const columns = [
+    { key: 'child', label: 'Enfant', render: (r) => nameOf(r.childId) },
+    { key: 'date', label: 'Date', render: (r) => formatDate(r.date) },
+    { key: 'course', label: 'Cours' },
+    { key: 'status', label: 'Statut', render: (r) => <AttendanceBadge status={r.status} /> },
+    { key: 'reason', label: 'Motif' },
+  ]
 
   return (
-    <div>
-      <div className="hp-page-header">
-        <h1>Bonjour {user?.firstName}</h1>
-        <p>Suivi de présence de vos enfants</p>
+    <>
+      <PageHeader title={`Bonjour ${user.firstName}`} subtitle={`${formatDateLong(new Date(now))}. Vue d'ensemble de la scolarité de vos enfants.`}
+        actions={<Button icon={FilePlus2} onClick={() => navigate('/parent/justifier-absence')}>Justifier une absence</Button>} />
+      <div className="grid grid-4">
+        <StatCard icon={Users} label="Enfants suivis" value={children.length} delay={0} />
+        <StatCard icon={ClipboardCheck} label="Présence moyenne" value={avg} suffix=" %" tone="success" delay={0.06} />
+        <StatCard icon={TriangleAlert} label="Absences enregistrées" value={absences} tone="error" delay={0.12} />
+        <StatCard icon={Bell} label="Notifications non lues" value={unread} tone="warning" delay={0.18} />
       </div>
 
-      {enfants.length === 0 ? (
-        <div className="hp-empty">Aucun enfant rattaché à votre compte.</div>
-      ) : (
-        <div className="hp-children-grid">
-          {childrenData.map(({ enfant, resume }) => {
-            const stats = resume.statistiques || {}
-            return (
-              <div key={enfant.id} className="hp-child-card" onClick={() => navigate(`/parent/enfants/${enfant.id}`)}>
-                <div className="hp-child-card-header">
-                  {enfant.user?.photo_url
-                    ? <img src={enfant.user.photo_url} alt="" className="hp-child-avatar" />
-                    : <span className="hp-child-avatar hp-child-avatar--initials">{(enfant.user?.prenom?.[0] || '') + (enfant.user?.nom?.[0] || '')}</span>
-                  }
-                  <div>
-                    <h3>{enfant.user?.nom_complet || `${enfant.user?.prenom} ${enfant.user?.nom}`}</h3>
-                    <span className="hp-child-class">{enfant.classe?.nom}</span>
-                  </div>
-                </div>
-                <div className="hp-child-card-stats">
-                  <div className="hp-child-stat">
-                    <span className="hp-child-stat-value" style={{ color: (stats.taux_presence ?? 100) >= 80 ? '#27AE60' : '#E74C3C' }}>
-                      {stats.taux_presence != null ? `${stats.taux_presence}%` : '—'}
-                    </span>
-                    <span className="hp-child-stat-label">Présence</span>
-                  </div>
-                  <div className="hp-child-stat">
-                    <span className="hp-child-stat-value">{stats.total || 0}</span>
-                    <span className="hp-child-stat-label">Séances</span>
-                  </div>
-                  <div className="hp-child-stat">
-                    <span className="hp-child-stat-value" style={{ color: '#E74C3C' }}>{stats.absences || 0}</span>
-                    <span className="hp-child-stat-label">Absences</span>
-                  </div>
-                  <div className="hp-child-stat">
-                    <span className="hp-child-stat-value" style={{ color: '#F39C12' }}>{stats.retards || 0}</span>
-                    <span className="hp-child-stat-label">Retards</span>
-                  </div>
-                </div>
-                <div className="hp-child-card-footer">
-                  <span>Voir le détail →</span>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      )}
-    </div>
+      <div className="section-label"><span>Mes enfants</span></div>
+      <div className="grid grid-3">
+        {stats.map(({ child, rate, absent, excused }) => (
+          <Link key={child.id} to={`/parent/assiduite?enfant=${child.id}`} className="card card--hover pt-child">
+            <div className="pt-child__top">
+              <Avatar name={child.name} size="lg" />
+              <div className="grow"><div className="fw-700" style={{ fontSize: 16 }}>{child.name}</div><div className="text-sm text-muted">Classe {child.className}</div></div>
+              <ArrowRight size={18} className="text-muted" />
+            </div>
+            <div><div className="row row--between text-sm" style={{ marginBottom: 6 }}><span className="text-muted">Présence</span><strong>{rate} %</strong></div><ProgressBar value={rate} /></div>
+            <div className="row row--wrap" style={{ gap: 8 }}><Badge tone={absent > 3 ? 'error' : 'neutral'} dot={false}>{absent} absence{absent > 1 ? 's' : ''}</Badge><Badge tone="info" dot={false}>{excused} justifiée{excused > 1 ? 's' : ''}</Badge></div>
+          </Link>
+        ))}
+      </div>
+
+      {toValidate > 0 && <Link to="/parent/justifier-absence" className="info-box info-box--warning inline-note" style={{ marginTop: 18 }}><FilePlus2 size={17} /><span><strong>{toValidate} demande{toValidate > 1 ? 's' : ''} de votre enfant</strong> à valider</span><ArrowRight size={16} /></Link>}
+      {pending > 0 && <Link to="/parent/justifier-absence" className="info-box info-box--warning inline-note" style={{ marginTop: 18 }}><FilePlus2 size={17} /><span><strong>{pending} demande{pending > 1 ? 's' : ''} de justification</strong> en attente de décision</span><ArrowRight size={16} /></Link>}
+
+      <Card flush title="Dernières absences" subtitle="Absences récentes de vos enfants" style={{ marginTop: 18 }} actions={<Link to="/parent/assiduite" className="link-arrow">Tout voir <ArrowRight size={15} /></Link>}>
+        <DataTable columns={columns} rows={latest} pageSize={5} caption="Dernières absences" />
+      </Card>
+    </>
   )
 }

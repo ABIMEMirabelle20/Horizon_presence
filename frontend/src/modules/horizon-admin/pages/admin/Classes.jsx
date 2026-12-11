@@ -40,6 +40,10 @@ function DeleteDialog({ target, onClose, onConfirm, title, message }) {
   );
 }
 
+const LEVELS = ['CI', 'CP', 'CE1', 'CE2', 'CM1', 'CM2', '6e', '5e', '4e', '3e', '2nde', '1ère', 'Tle'];
+const LYCEE = ['2nde', '1ère', 'Tle'];
+const SERIES = ['Série A', 'Série B', 'Série C', 'Série D'];
+
 /* ---------- Classes ---------- */
 function MembersModal({ cls, onClose, onSaved }) {
   const toast = useToast();
@@ -96,7 +100,7 @@ function MembersModal({ cls, onClose, onSaved }) {
 function ClassesTab({ teachers }) {
   const toast = useToast();
   const { data, loading, error, retry, reload } = useAsync(() => school.listClasses(), []);
-  const m = useFormModal({ name: '', level: 'L1', track: 'Intelligence artificielle', mainTeacherId: '', room: '' });
+  const m = useFormModal({ name: '', level: '6e', track: '', mainTeacherId: '', room: '' });
   const [members, setMembers] = useState(null);
   const [del, setDel] = useState(null);
   const [detail, setDetail] = useState(null);
@@ -131,9 +135,9 @@ function ClassesTab({ teachers }) {
         </div>
       )}
       <FormModal m={m} title={m.item ? 'Modifier la classe' : 'Créer une classe'} onSave={school.saveClass} onSaved={() => { toast.success(m.item ? 'Classe modifiée' : 'Classe créée'); reload(); }}>
-        <Input label="Nom de la classe" required placeholder="Ex. L2-IA" {...m.form.bind('name')} />
-        <Select label="Niveau" required options={['L1', 'L2', 'L3', 'M1', 'M2'].map((v) => ({ value: v, label: v }))} {...m.form.bind('level')} />
-        <Select label="Filière" required options={['Intelligence artificielle', 'Génie logiciel', 'Réseaux et systèmes'].map((v) => ({ value: v, label: v }))} {...m.form.bind('track')} />
+        <Select label="Niveau" required options={LEVELS.map((v) => ({ value: v, label: v }))} {...m.form.bind('level')} />
+        {LYCEE.includes(m.form.values.level) && <Select label="Série" required placeholder="Choisir la série" options={SERIES.map((v) => ({ value: v, label: v }))} {...m.form.bind('track')} />}
+        <Input label="Nom de la classe" placeholder="Automatique (ex. 3e, Tle D)" {...m.form.bind('name')} />
         <Input label="Salle principale" placeholder="Ex. Salle 101" {...m.form.bind('room')} />
         <Select label="Enseignant titulaire" className="span-2" placeholder="Choisir un enseignant" options={teachers.map((t) => ({ value: t.id, label: `${t.title} ${t.firstName} ${t.lastName}` }))} {...m.form.bind('mainTeacherId')} />
       </FormModal>
@@ -153,13 +157,13 @@ function SubjectsTab() {
   const toast = useToast();
   const { data, loading, error, retry, reload } = useAsync(() => school.listSubjects(), []);
   const [q, setQ] = useState('');
-  const m = useFormModal({ name: '', code: '', credits: 3, department: 'Intelligence artificielle' });
+  const m = useFormModal({ name: '', code: '', credits: 2, department: 'Sciences' });
   const [del, setDel] = useState(null);
   const rows = useMemo(() => (data || []).filter((s) => normalize(`${s.name} ${s.code} ${s.department}`).includes(normalize(q))), [data, q]);
   const columns = [
     { key: 'name', label: 'Matière', sortable: true, render: (s) => <div className="cell-person"><span className="icon-tile"><BookOpen size={18} /></span><div><div className="cell-person__name">{s.name}</div><div className="cell-person__meta">{s.code}</div></div></div> },
     { key: 'department', label: 'Département', sortable: true },
-    { key: 'credits', label: 'Crédits', sortable: true, render: (s) => <Badge tone="info" dot={false}>{s.credits} crédits</Badge> },
+    { key: 'credits', label: 'Coefficients', sortable: true, render: (s) => <Badge tone="info" dot={false}>{s.credits} {Number(s.credits) > 1 ? 'coefficients' : 'coefficient'}</Badge> },
     { key: 'courseCount', label: 'Cours associés', sortable: true },
     { key: 'actions', label: 'Actions', actions: true, render: (s) => <div className="cell-actions"><IconButton icon={Pencil} label={`Modifier ${s.name}`} onClick={() => m.openWith(s)} /><IconButton icon={Trash2} tone="danger" label={`Supprimer ${s.name}`} onClick={() => setDel(s)} /></div> },
   ];
@@ -169,10 +173,10 @@ function SubjectsTab() {
       <div className="toolbar" style={{ padding: 20 }}><SearchInput value={q} onChange={setQ} placeholder="Rechercher une matière..." /><Button icon={Plus} style={{ marginLeft: 'auto' }} onClick={() => m.openWith()}>Ajouter une matière</Button></div>
       <DataTable columns={columns} rows={rows} loading={loading} caption="Liste des matières" />
       <FormModal m={m} title={m.item ? 'Modifier la matière' : 'Ajouter une matière'} onSave={school.saveSubject} onSaved={() => { toast.success(m.item ? 'Matière modifiée' : 'Matière ajoutée'); reload(); }}>
-        <Input label="Intitulé" required className="span-2" placeholder="Ex. Intelligence Artificielle" {...m.form.bind('name')} />
-        <Input label="Code" required placeholder="Ex. IA101" {...m.form.bind('code')} />
-        <Input label="Crédits" required type="number" min="1" max="12" {...m.form.bind('credits')} />
-        <Select label="Département" required className="span-2" options={['Intelligence artificielle', 'Génie logiciel', 'Mathématiques', 'Langues'].map((v) => ({ value: v, label: v }))} {...m.form.bind('department')} />
+        <Input label="Intitulé" required className="span-2" placeholder="Ex. Mathématiques" {...m.form.bind('name')} />
+        <Input label="Code" required placeholder="Ex. MATH" {...m.form.bind('code')} />
+        <Input label="Coefficient" required type="number" min="1" max="12" {...m.form.bind('credits')} />
+        <Select label="Département" required className="span-2" options={['Sciences', 'Lettres', 'Langues', 'Sciences humaines', 'Sport'].map((v) => ({ value: v, label: v }))} {...m.form.bind('department')} />
       </FormModal>
       <DeleteDialog target={del} onClose={() => setDel(null)} title="Supprimer cette matière ?" message={(s) => `La matière « ${s.name} » sera supprimée. Elle ne peut pas l'être si des cours l'utilisent.`}
         onConfirm={async (s) => { await school.deleteSubject(s.id); toast.success('Matière supprimée', s.name); reload(); }} />
@@ -205,7 +209,7 @@ function CoursesTab({ teachers, classes, subjects }) {
     <Card flush>
       <div className="toolbar" style={{ padding: 20 }}>
         <SearchInput value={q} onChange={setQ} placeholder="Rechercher un cours, un enseignant..." />
-        <Select aria-label="Filtrer par niveau" placeholder="Tous les niveaux" value={level} onChange={(e) => setLevel(e.target.value)} options={['L1', 'L2', 'L3'].map((v) => ({ value: v, label: v }))} />
+        <Select aria-label="Filtrer par niveau" placeholder="Tous les niveaux" value={level} onChange={(e) => setLevel(e.target.value)} options={LEVELS.map((v) => ({ value: v, label: v }))} />
         <Button icon={Plus} style={{ marginLeft: 'auto' }} onClick={() => m.openWith()}>Ajouter un cours</Button>
       </div>
       <DataTable columns={columns} rows={rows} loading={loading} caption="Liste des cours" />
@@ -238,7 +242,7 @@ function CoursesTab({ teachers, classes, subjects }) {
 function TeachersTab() {
   const toast = useToast();
   const { data, loading, error, retry, reload } = useAsync(() => school.listTeachers(), []);
-  const m = useFormModal({ title: 'Dr.', firstName: '', lastName: '', email: '', phone: '', specialty: '' });
+  const m = useFormModal({ title: 'M.', firstName: '', lastName: '', email: '', phone: '', specialty: '' });
   const [del, setDel] = useState(null);
   const [q, setQ] = useState('');
   const rows = (data || []).filter((t) => normalize(`${t.firstName} ${t.lastName} ${t.specialty}`).includes(normalize(q)));
@@ -255,8 +259,8 @@ function TeachersTab() {
       <div className="toolbar" style={{ padding: 20 }}><SearchInput value={q} onChange={setQ} placeholder="Rechercher un enseignant..." /><Button icon={Plus} style={{ marginLeft: 'auto' }} onClick={() => m.openWith()}>Ajouter un enseignant</Button></div>
       <DataTable columns={columns} rows={rows} loading={loading} caption="Liste des enseignants" />
       <FormModal m={m} title={m.item ? "Modifier l'enseignant" : 'Ajouter un enseignant'} onSave={school.saveTeacher} onSaved={() => { toast.success(m.item ? 'Enseignant modifié' : 'Enseignant ajouté'); reload(); }}>
-        <Select label="Titre" options={['Dr.', 'Pr.', 'M.', 'Mme'].map((v) => ({ value: v, label: v }))} {...m.form.bind('title')} />
-        <Input label="Spécialité" required placeholder="Ex. Bases de données" {...m.form.bind('specialty')} />
+        <Select label="Titre" options={['M.', 'Mme', 'Dr.', 'Pr.'].map((v) => ({ value: v, label: v }))} {...m.form.bind('title')} />
+        <Input label="Spécialité" required placeholder="Ex. Mathématiques" {...m.form.bind('specialty')} />
         <Input label="Nom" required {...m.form.bind('lastName')} />
         <Input label="Prénom" required {...m.form.bind('firstName')} />
         <Input label="Adresse e-mail" required type="email" {...m.form.bind('email')} />
@@ -270,9 +274,9 @@ function TeachersTab() {
 
 export default function Classes() {
   const [tab, setTab] = useState('classes');
-  const teachers = useAsync(() => school.listTeachers(), [tab]);
-  const classes = useAsync(() => school.listClasses(), [tab]);
-  const subjects = useAsync(() => school.listSubjects(), [tab]);
+  const teachers = useAsync(() => school.listTeachers(), []);
+  const classes = useAsync(() => school.listClasses(), []);
+  const subjects = useAsync(() => school.listSubjects(), []);
   return (
     <>
       <PageHeader title="Classes et cours" subtitle="Organisez les classes, les matières, les cours et les enseignants." />

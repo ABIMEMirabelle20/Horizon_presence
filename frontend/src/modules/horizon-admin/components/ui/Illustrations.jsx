@@ -12,7 +12,7 @@ export function LogoMark({ size = 28, cap = '#A9CFE8', body = '#5B9BD5', tassel 
 
 export function LoginIllustration() {
   return (
-    <svg viewBox="0 0 420 300" fill="none" role="img" aria-label="Pile de livres et toque universitaire">
+    <svg viewBox="0 0 420 300" fill="none" role="img" aria-label="Pile de livres et toque de diplômé">
       <ellipse cx="210" cy="272" rx="150" ry="16" fill="#183B56" opacity=".08" />
       <path d="M0 250c60-30 120-20 190-4s150 18 230-26v80H0z" fill="#A9CFE8" opacity=".55" />
       <path d="M0 270c80-24 150-10 230 2s130 4 190-18v46H0z" fill="#5B9BD5" opacity=".35" />

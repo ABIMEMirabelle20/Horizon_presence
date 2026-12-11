@@ -93,8 +93,7 @@ function AlertsPanel() {
   };
   const contact = async () => {
     setBusy('contact');
-    try { const r = await api.contactParent(current.id); toast.success('Message envoyé', `Destinataire : ${r.to}`); reload(); }
-    catch (e) { toast.error('Envoi impossible', e.message); } finally { setBusy(''); }
+    try { const r = await api.contactParent(current.id); toast.success('Message envoyé au parent', `Visible dans son espace parent (${r.to})`); reload(); } finally { setBusy(''); }
   };
   if (error) return <ErrorState onRetry={retry} />;
   return (
