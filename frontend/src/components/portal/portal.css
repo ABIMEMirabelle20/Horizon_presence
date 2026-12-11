@@ -1,0 +1,162 @@
+/* ==========================================================================
+   Styles propres aux espaces Enseignants, Élèves et Parents.
+   Ils s'appuient UNIQUEMENT sur les jetons de l'Administration (theme.css) : mêmes couleurs, rayons, ombres, thème sombre.
+   Préfixe « pt- » : aucun risque de collision avec les classes de l'Administration.
+   ========================================================================== */
+.hp-admin .pt-topbar__title { font-size: 19px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hp-admin .pt-page { padding-bottom: 64px; }
+
+/* Le bouton de menu n'apparaît que lorsque la barre latérale est repliée (tablette et mobile). */
+.hp-admin .topbar .pt-menu { display: none; }
+@media (max-width: 1023px) { .hp-admin .topbar .pt-menu { display: grid; } }
+.hp-admin .pt-next { margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .14); display: flex; flex-direction: column; gap: 8px; }
+.hp-admin .pt-next__row { display: flex; align-items: center; gap: 12px; font-size: 14px; color: rgba(255, 255, 255, .85); }
+.hp-admin .pt-next__row strong { color: #fff; }
+.hp-admin .pt-next__when { margin-left: auto; font-size: 12px; color: var(--soft-blue); white-space: nowrap; }
+
+@media (max-width: 767px) { .hp-admin .pt-topbar__title { font-size: 17px; } }
+
+/* ---------- Carte d'accueil (prochain cours, séance…) ---------- */
+.hp-admin .pt-hero {
+  position: relative; overflow: hidden; color: #fff; border-radius: var(--radius-lg); padding: 26px 28px; box-shadow: var(--shadow-md);
+  background: radial-gradient(520px 260px at 0% 0%, rgba(91, 155, 213, .45), transparent 70%), radial-gradient(380px 300px at 100% 100%, rgba(169, 207, 232, .18), transparent 70%), var(--deep-navy);
+}
+[data-hp-theme='dark'] .hp-admin .pt-hero { background: radial-gradient(520px 260px at 0% 0%, rgba(91, 155, 213, .35), transparent 70%), #0A1A29; border: 1px solid var(--border); }
+.hp-admin .pt-hero h2, .hp-admin .pt-hero h3 { color: #fff; }
+.hp-admin .pt-hero__eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--soft-blue); }
+.hp-admin .pt-hero__title { font-size: 28px; font-weight: 800; margin: 6px 0 4px; letter-spacing: -.02em; }
+.hp-admin .pt-hero__meta { color: rgba(255, 255, 255, .8); display: flex; gap: 8px 18px; flex-wrap: wrap; font-size: 14px; }
+.hp-admin .pt-hero__meta span { display: inline-flex; align-items: center; gap: 6px; }
+.hp-admin .pt-hero__row { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; }
+.hp-admin .pt-hero .btn--primary { background: #fff; color: var(--deep-navy); box-shadow: none; }
+.hp-admin .pt-hero .btn--primary:hover { background: var(--light-blue); }
+.hp-admin .pt-hero__pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, .14); font-size: 12.5px; font-weight: 700; }
+@media (max-width: 640px) { .hp-admin .pt-hero { padding: 20px; } .hp-admin .pt-hero__title { font-size: 23px; } .hp-admin .pt-hero .btn { width: 100%; } }
+
+/* ---------- Emploi du temps hebdomadaire ---------- */
+.hp-admin .pt-week { display: grid; grid-template-columns: repeat(var(--pt-days, 5), minmax(0, 1fr)); gap: 14px; }
+.hp-admin .pt-week__day { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.hp-admin .pt-week__day.is-today { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent); }
+.hp-admin .pt-week__day header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hp-admin .pt-week__day h3 { font-size: 14px; font-weight: 800; }
+.hp-admin .pt-week__now { font-size: 11px; font-weight: 700; color: var(--brand-ink); background: var(--surface-soft); border-radius: 999px; padding: 2px 9px; }
+.hp-admin .pt-week__empty { color: var(--text-muted); font-size: 13px; padding: 8px 0; }
+.hp-admin .pt-block { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; font-size: 12.5px; border-left: 4px solid var(--brand); background: var(--surface-soft); color: var(--text); }
+.hp-admin .pt-block strong { font-size: 13.5px; }
+.hp-admin .pt-block span { color: var(--text-muted); }
+.hp-admin .pt-block .pt-block__time { color: var(--brand-ink); font-weight: 700; }
+.hp-admin .pt-block--teal { border-left-color: var(--success); background: var(--success-soft); }
+.hp-admin .pt-block--teal .pt-block__time { color: var(--success); }
+.hp-admin .pt-block--sky { border-left-color: var(--soft-blue); background: color-mix(in srgb, var(--soft-blue) 26%, var(--surface)); }
+.hp-admin .pt-chip-tone { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; border: 0; }
+@media (max-width: 1100px) { .hp-admin .pt-week { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .hp-admin .pt-week { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Notifications ---------- */
+.hp-admin .pt-notif { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--border); }
+.hp-admin .pt-notif.is-unread { border-color: var(--soft-blue); background: color-mix(in srgb, var(--surface-soft) 60%, var(--surface)); box-shadow: var(--shadow-sm); }
+.hp-admin .pt-notif__title { font-size: 15px; font-weight: 700; }
+@media (max-width: 640px) { .hp-admin .pt-notif { flex-wrap: wrap; } .hp-admin .pt-notif > .btn { margin-left: 56px; } }
+
+/* ---------- QR code, code manuel ---------- */
+.hp-admin .pt-qr { display: block; border-radius: 16px; background: #fff; padding: 8px; border: 1px solid var(--border); max-width: 100%; height: auto; }
+.hp-admin .pt-qr--loading { background: var(--surface-soft); }
+.hp-admin .pt-code { font-family: var(--font-display); font-size: 40px; font-weight: 800; letter-spacing: .22em; color: var(--text); padding: 6px 0 6px .22em; }
+.hp-admin .pt-code-wrap .input { text-align: center; font-family: var(--font-display); font-size: 30px; font-weight: 800; letter-spacing: .4em; height: 64px; }
+.hp-admin .pt-timer { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 13px; background: var(--success-soft); color: var(--success); font-variant-numeric: tabular-nums; }
+.hp-admin .pt-timer.is-expired { background: var(--error-soft); color: var(--error); }
+.hp-admin .pt-reader { width: 100%; max-width: 420px; margin: 0 auto; border-radius: var(--radius-md); overflow: hidden; background: #000; min-height: 260px; }
+.hp-admin .pt-reader video { width: 100% !important; }
+.hp-admin .pt-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 220px; border: 2px dashed var(--border); border-radius: var(--radius-md); color: var(--text-muted); background: var(--bg); text-align: center; padding: 16px; }
+.hp-admin .pt-success { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 34px 20px; }
+.hp-admin .pt-success__icon { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; background: var(--success-soft); color: var(--success); }
+.hp-admin .pt-demo { border: 1px dashed var(--soft-blue); background: var(--bg); }
+.hp-admin .pt-split { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: center; }
+@media (max-width: 640px) { .hp-admin .pt-split { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; } .hp-admin .pt-code { font-size: 32px; } }
+
+/* ---------- Appel (enseignant) ---------- */
+.hp-admin .pt-roll { display: flex; flex-direction: column; gap: 8px; }
+.hp-admin .pt-roll__row { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--border); flex-wrap: wrap; }
+.hp-admin .pt-roll__row.is-present { border-color: color-mix(in srgb, var(--success) 45%, var(--border)); background: color-mix(in srgb, var(--success-soft) 55%, var(--surface)); }
+.hp-admin .pt-roll__row.is-retard { border-color: color-mix(in srgb, var(--warning) 45%, var(--border)); background: color-mix(in srgb, var(--warning-soft) 55%, var(--surface)); }
+.hp-admin .pt-roll__row.is-absent { border-color: color-mix(in srgb, var(--error) 45%, var(--border)); background: color-mix(in srgb, var(--error-soft) 55%, var(--surface)); }
+.hp-admin .pt-roll__who { display: flex; align-items: center; gap: 12px; flex: 1 1 200px; min-width: 0; }
+.hp-admin .pt-status { display: inline-flex; gap: 6px; }
+.hp-admin .pt-status button { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px; border-radius: 11px; font-size: 13px; font-weight: 700; background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); transition: all .15s; }
+.hp-admin .pt-status button:hover { border-color: var(--soft-blue); color: var(--text); }
+.hp-admin .pt-status button.is-on[data-v='present'] { background: var(--success); border-color: var(--success); color: #fff; }
+.hp-admin .pt-status button.is-on[data-v='retard'] { background: var(--warning); border-color: var(--warning); color: #fff; }
+.hp-admin .pt-status button.is-on[data-v='absent'] { background: var(--error); border-color: var(--error); color: #fff; }
+@media (max-width: 640px) { .hp-admin .pt-status { width: 100%; } .hp-admin .pt-status button { flex: 1; justify-content: center; height: 44px; } }
+.hp-admin .pt-counters { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- Programme du cours ---------- */
+.hp-admin .pt-chapters { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.hp-admin .pt-chapter { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); flex-wrap: wrap; }
+.hp-admin .pt-chapter__num { flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-weight: 800; background: var(--surface-soft); color: var(--brand-ink); }
+.hp-admin .pt-chapter.is-done .pt-chapter__num { background: var(--success-soft); color: var(--success); }
+.hp-admin .pt-chapter__actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.hp-admin .pt-chapter__actions .select { width: auto; min-width: 130px; height: 38px; }
+@media (max-width: 640px) { .hp-admin .pt-chapter__actions { width: 100%; margin-left: 48px; } }
+.hp-admin .pt-add { display: grid; grid-template-columns: minmax(0, 1fr) 120px auto; gap: 12px; align-items: end; margin-top: 16px; }
+@media (max-width: 640px) { .hp-admin .pt-add { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .hp-admin .pt-add > :first-child { grid-column: 1 / -1; } }
+
+/* ---------- Segments / onglets défilants ---------- */
+.hp-admin .pt-scroll-x { overflow-x: auto; margin: 0 -2px; padding: 2px; scrollbar-width: none; }
+.hp-admin .pt-scroll-x::-webkit-scrollbar { display: none; }
+
+/* ---------- Enfants (parents) ---------- */
+.hp-admin .pt-child { display: flex; flex-direction: column; gap: 14px; text-decoration: none !important; color: var(--text); }
+.hp-admin .pt-child__top { display: flex; align-items: center; gap: 14px; }
+.hp-admin .pt-child__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.hp-admin .pt-childbar { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ---------- Calendrier de présence (parents) ---------- */
+.hp-admin .pt-cal { max-width: 460px; width: 100%; }
+.hp-admin .pt-cal__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.hp-admin .pt-cal__month { font-weight: 800; font-family: var(--font-display); text-transform: capitalize; }
+.hp-admin .pt-cal__week, .hp-admin .pt-cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.hp-admin .pt-cal__week span { text-align: center; font-size: 12px; font-weight: 700; color: var(--text-muted); padding-bottom: 4px; }
+.hp-admin .pt-day { position: relative; aspect-ratio: 1; min-height: 40px; display: grid; place-items: center; border-radius: 12px; font-weight: 600; font-size: 14px; background: var(--bg); color: var(--text); border: 1px solid transparent; }
+.hp-admin .pt-day.is-empty { background: transparent; }
+.hp-admin .pt-day.is-present { background: var(--success-soft); color: var(--success); }
+.hp-admin .pt-day.is-absent { background: var(--error-soft); color: var(--error); }
+.hp-admin .pt-day.is-excused { background: var(--warning-soft); color: var(--warning); }
+.hp-admin .pt-day.is-today { border-color: var(--brand); }
+.hp-admin .pt-day.is-disabled { opacity: .4; }
+.hp-admin .pt-day--pick { cursor: pointer; }
+.hp-admin .pt-day--pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; }
+.hp-admin .pt-day--pick:hover:not(.is-disabled) { border-color: var(--soft-blue); }
+.hp-admin .pt-day.is-selected { background: var(--brand); color: #fff; }
+.hp-admin .pt-day:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
+.hp-admin .pt-legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 14px; font-size: 13px; color: var(--text-muted); }
+.hp-admin .pt-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; }
+
+/* ---------- Divers ---------- */
+.hp-admin .pt-file { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.hp-admin .pt-file__name { color: var(--text-muted); font-size: 13px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hp-admin .pt-form-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 1100px) { .hp-admin .pt-form-layout { grid-template-columns: minmax(0, 1fr); } }
+.hp-admin .pt-request { padding: 14px 0; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
+.hp-admin .pt-request:last-child { border-bottom: 0; }
+.hp-admin .pt-mini-bars { display: flex; flex-direction: column; gap: 14px; }
+.hp-admin .pt-mini-bars__head { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px; }
+.hp-admin .pt-report-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 1100px) { .hp-admin .pt-report-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- Impression (parents : « Imprimer » sur la page assiduité) ---------- */
+@media print {
+  .hp-admin .sidebar, .hp-admin .topbar, .hp-admin .page-header__actions, .hp-admin .toast-region, .hp-admin .no-print { display: none !important; }
+  .hp-admin .app-shell { display: block; }
+  .hp-admin .page { padding: 0; max-width: none; }
+}
+
+/* ---------- Mobile : indicateurs compacts sur 2 colonnes (au lieu d'une longue pile de cartes) ---------- */
+@media (max-width: 700px) {
+  .hp-admin .pt-page .grid:has(> .stat-card) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .hp-admin .pt-page .stat-card { padding: 14px; gap: 10px; flex-direction: column; align-items: flex-start; }
+  .hp-admin .pt-page .stat-card__icon { width: 40px; height: 40px; }
+  .hp-admin .pt-page .stat-card__value { font-size: 24px; }
+  .hp-admin .pt-page .stat-card__label { font-size: 12.5px; }
+  .hp-admin .pt-report-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}
